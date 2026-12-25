@@ -72,6 +72,10 @@ export class JDDevice {
         /** @type {number} */
         this._directConnectionConsecutiveFailures = 0;
         
+        /** @type {AbortController} Aborts the background direct-connection refresh on dispose. */
+        this._disposeController = new AbortController();
+        /** @type {boolean} */
+        this._deviceDisposed = false;
         // Init async background refresh (best-effort: never reject unhandled)
         this._directConnectionReady = this._refreshDirectConnections().catch(() => {});
     }
@@ -88,13 +92,14 @@ export class JDDevice {
         }
         try {
             const response = await this.myJD.requestApi("/device/getDirectConnectionInfos",
-                "POST", null, this._actionUrl());
+                "POST", null, this._actionUrl(), null, { signal: this._disposeController.signal });
 
             if (response && response['data'] && response['data']['infos'] && response['data']['infos'].length !== 0) {
                 this._updateDirectConnections(response['data']['infos']);
             }
         } catch (e) {
             // Direct connection is best-effort; cloud fallback remains available.
+            this.myJD._log?.('warn', 'direct connection refresh failed', e);
         }
     }
 
@@ -147,6 +152,18 @@ export class JDDevice {
     }
 
     /**
+     * Disposes this device handle: aborts any in-flight background refresh
+     * and blocks further actions. Idempotent.
+     * @returns {void}
+     */
+    dispose() {
+        if (this._deviceDisposed) return;
+        this._deviceDisposed = true;
+        this._disposeController.abort();
+        this.disableDirectConnection();
+    }
+
+    /**
      * Performs an action (API command) on the JDownloader device. This method handles encryption,
      * action URL generation, and attempts direct connection if enabled before falling back to the cloud.
      * @param {string} path - The specific API endpoint path (e.g., '/linkgrabberv2/queryLinks').
@@ -156,6 +173,9 @@ export class JDDevice {
      * @throws {MYJDConnectionException|MYJDApiException}
      */
     async action(path, params = [], httpAction = "POST") {
+        if (this._deviceDisposed) {
+            throw new MYJDConnectionException("Device disposed\n");
+        }
         await this._directConnectionReady;
         let actionUrl = null;
         if (this.myJD.getConnectionType() !== "remoteapi") {
