@@ -7,17 +7,15 @@ import { createFakeServer } from './fake-server.mjs';
 const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
 
-async function connectedApi(fake) {
-    globalThis.fetch = fake.fetch;
-    const api = new MyJDApi();
+async function connectedApi(fake, options = {}) {
+    const api = new MyJDApi({ fetch: fake.fetch, ...options });
     await api.connect(fake.email, fake.password);
     return api;
 }
 
 test('connect after directConnect restores cloud url and content type', async () => {
     const fake = createFakeServer();
-    globalThis.fetch = fake.fetch;
-    const api = new MyJDApi();
+    const api = new MyJDApi({ fetch: fake.fetch });
     await api.directConnect('127.0.0.1', 3128);
     assert.equal(api._apiUrl, 'http://127.0.0.1:3128');
     await api.connect(fake.email, fake.password);
@@ -82,13 +80,53 @@ test('session secrets are not exposed by JSON serialization', async () => {
 
 test('connect without crypto.subtle fails with a clear connection exception', async () => {
     const fake = createFakeServer();
-    globalThis.fetch = fake.fetch;
-    const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
-    Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true });
-    try {
-        const api = new MyJDApi();
-        await assert.rejects(api.connect(fake.email, fake.password), MYJDConnectionException);
-    } finally {
-        if (descriptor) Object.defineProperty(globalThis, 'crypto', descriptor);
-    }
+    const api = new MyJDApi({ fetch: fake.fetch, crypto: undefined });
+    await assert.rejects(api.connect(fake.email, fake.password), MYJDConnectionException);
+});
+
+test('connectCloud and connectDirect factories keep endpoint state separate', async () => {
+    const fake = createFakeServer();
+    const api = new MyJDApi({ fetch: fake.fetch });
+    await api.connectDirect('127.0.0.1', 3128);
+    assert.equal(api.getConnectionType(), 'remoteapi');
+    await api.connectCloud(fake.email, fake.password);
+    assert.equal(api.getConnectionType(), 'myjd');
+    assert.equal(api._apiUrl, 'https://api.jdownloader.org');
+    await api.connectDirect('127.0.0.1', 3128);
+    assert.equal(api.getConnectionType(), 'remoteapi');
+    assert.equal(api._apiUrl, 'http://127.0.0.1:3128');
+    assert.equal(api._sessionToken, null);
+});
+
+test('onSessionExpired hook fires on SESSION api errors', async () => {
+    const fake = createFakeServer({
+        handler: (path) => path === '/test/echo'
+            ? { error: { src: 'MYJD', type: 'SESSION' } } : true
+    });
+    let calls = 0;
+    const api = await connectedApi(fake, { onSessionExpired: () => { calls++; } });
+    const device = api.getDevice();
+    await assert.rejects(device.action('/test/echo', []));
+    assert.equal(calls, 1);
+});
+
+test('dispose is idempotent and blocks further requests', async () => {
+    const fake = createFakeServer();
+    const api = await connectedApi(fake);
+    await api.dispose();
+    await api.dispose();
+    assert.equal(api.isConnected(), false);
+    await assert.rejects(
+        api.requestApi('/my/listdevices', 'GET', [['sessiontoken', 'x']]),
+        MYJDConnectionException
+    );
+});
+
+test('device dispose blocks further actions', async () => {
+    const fake = createFakeServer();
+    const api = await connectedApi(fake);
+    const device = api.getDevice();
+    device.dispose();
+    device.dispose();
+    await assert.rejects(device.action('/test/echo', []), MYJDConnectionException);
 });

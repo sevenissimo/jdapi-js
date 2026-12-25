@@ -18,10 +18,9 @@ function credentials() {
 
 test('live playground end-to-end', { skip: !enabled }, async () => {
     const { email, password } = credentials();
-    const api = new MyJDApi();
+    const api = new MyJDApi({ timeoutMs: 60000 }); // /config/list legitimately takes several seconds
     await api.connect(email, password);
     try {
-        api._timeout = 60000; // /config/list legitimately takes several seconds
         const devices = api.listDevices();
         assert.ok(Array.isArray(devices) && devices.length > 0, 'at least one device');
 

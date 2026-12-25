@@ -1155,6 +1155,8 @@ var JDDevice = class {
     this._directConnectionEnabled = true;
     this._directConnectionCooldown = 0;
     this._directConnectionConsecutiveFailures = 0;
+    this._disposeController = new AbortController();
+    this._deviceDisposed = false;
     this._directConnectionReady = this._refreshDirectConnections().catch(() => {
     });
   }
@@ -1173,12 +1175,15 @@ var JDDevice = class {
         "/device/getDirectConnectionInfos",
         "POST",
         null,
-        this._actionUrl()
+        this._actionUrl(),
+        null,
+        { signal: this._disposeController.signal }
       );
       if (response && response["data"] && response["data"]["infos"] && response["data"]["infos"].length !== 0) {
         this._updateDirectConnections(response["data"]["infos"]);
       }
     } catch (e) {
+      this.myJD._log?.("warn", "direct connection refresh failed", e);
     }
   }
   /**
@@ -1225,6 +1230,18 @@ var JDDevice = class {
     this._directConnectionInfo = null;
   }
   /**
+   * Disposes this device handle: aborts any in-flight background refresh
+   * and blocks further actions. Idempotent.
+   * @returns {void}
+   */
+  dispose() {
+    if (this._deviceDisposed)
+      return;
+    this._deviceDisposed = true;
+    this._disposeController.abort();
+    this.disableDirectConnection();
+  }
+  /**
    * Performs an action (API command) on the JDownloader device. This method handles encryption,
    * action URL generation, and attempts direct connection if enabled before falling back to the cloud.
    * @param {string} path - The specific API endpoint path (e.g., '/linkgrabberv2/queryLinks').
@@ -1234,6 +1251,9 @@ var JDDevice = class {
    * @throws {MYJDConnectionException|MYJDApiException}
    */
   async action(path, params = [], httpAction = "POST") {
+    if (this._deviceDisposed) {
+      throw new MYJDConnectionException("Device disposed\n");
+    }
     await this._directConnectionReady;
     let actionUrl = null;
     if (this.myJD.getConnectionType() !== "remoteapi") {
@@ -1428,11 +1448,26 @@ function buildRequestBody({ apiVersion, path, params, rid, connectionType }) {
 var MyJDApi = class {
   /**
    * @constructor
+   * @param {Object} [options] - Optional injected dependencies and configuration.
+   * @param {Function} [options.fetch] - Fetch implementation (defaults to the global fetch).
+   * @param {Crypto} [options.crypto] - WebCrypto implementation (defaults to the global crypto).
+   * @param {string} [options.baseUrl] - Cloud API base URL.
+   * @param {number} [options.timeoutMs] - Per-request timeout in milliseconds.
+   * @param {string} [options.appKey] - Application key.
+   * @param {Object} [options.logger] - Logger with optional debug/warn/error methods.
+   * @param {Function} [options.onSessionExpired] - Hook invoked on SESSION/TOKEN_INVALID api errors.
    */
-  constructor() {
+  constructor(options = {}) {
+    this._fetchImpl = options.fetch ?? ((url, opts) => globalThis.fetch(url, opts));
+    this._cryptoImpl = "crypto" in options ? options.crypto : globalThis.crypto;
+    this._logger = options.logger ?? null;
+    this._onSessionExpired = options.onSessionExpired ?? null;
+    this._deviceInstances = /* @__PURE__ */ new Set();
+    this._disposed = false;
     this._requestId = Date.now();
-    this._apiUrl = "https://api.jdownloader.org";
-    this._appKey = "http://git.io/vmcsk";
+    this._baseUrl = options.baseUrl ?? "https://api.jdownloader.org";
+    this._apiUrl = this._baseUrl;
+    this._appKey = options.appKey ?? "http://git.io/vmcsk";
     this._contentType = "application/aesjson-jd; charset=utf-8";
     this._apiVersion = 1;
     this._devices = null;
@@ -1440,7 +1475,7 @@ var MyJDApi = class {
       Object.defineProperty(this, secretField, { value: null, writable: true, configurable: true, enumerable: false });
     }
     this._connected = false;
-    this._timeout = 3e3;
+    this._timeout = options.timeoutMs ?? 3e3;
     this._connectionType = "myjd";
     this._requestQueue = new RequestQueue();
   }
@@ -1467,6 +1502,29 @@ var MyJDApi = class {
     this._appKey = appKey;
   }
   /**
+   * Logs through the optional injected logger; logger failures are ignored.
+   * @private
+   * @param {string} level - Logger method name (debug/warn/error).
+   * @param {...any} args - Log arguments.
+   * @returns {void}
+   */
+  _log(level, ...args) {
+    try {
+      this._logger?.[level]?.(...args);
+    } catch (e) {
+    }
+  }
+  /**
+   * Resets the endpoint configuration to the cloud (myjd) defaults.
+   * @private
+   * @returns {void}
+   */
+  _resetCloudEndpoint() {
+    this._connectionType = "myjd";
+    this._apiUrl = this._baseUrl;
+    this._contentType = "application/aesjson-jd; charset=utf-8";
+  }
+  /**
    * Creates a cryptographic secret (key) used for authentication and token generation.
    * This uses SHA-256 hash of the concatenated lowercased email, password, and domain string.
    * @private
@@ -1476,11 +1534,11 @@ var MyJDApi = class {
    * @returns {Promise<ArrayBuffer>} A promise that resolves to the 32-byte SHA-256 hash buffer.
    */
   async _secretCreate(email, password, domain) {
-    if (typeof crypto === "undefined" || !crypto.subtle) {
+    if (!this._cryptoImpl?.subtle) {
       throw new MYJDConnectionException("crypto.subtle is unavailable; a secure context (HTTPS or localhost) is required");
     }
     const data = ENC.encode(email.toLowerCase() + password + domain.toLowerCase());
-    return await sha256Digest(data, globalThis.crypto);
+    return await sha256Digest(data, this._cryptoImpl);
   }
   /**
    * Generates the new server and device encryption tokens after a successful connect or reconnect.
@@ -1499,9 +1557,9 @@ var MyJDApi = class {
     }
     const sessionTokenBuffer = hexToBuffer(this._sessionToken);
     let input = concatBuffers(oldToken, sessionTokenBuffer);
-    this._serverEncryptionToken = await sha256Digest(input, globalThis.crypto);
+    this._serverEncryptionToken = await sha256Digest(input, this._cryptoImpl);
     input = concatBuffers(this._deviceSecret, sessionTokenBuffer);
-    this._deviceEncryptionToken = await sha256Digest(input, globalThis.crypto);
+    this._deviceEncryptionToken = await sha256Digest(input, this._cryptoImpl);
   }
   /**
    * Generates the HMAC-SHA256 signature required for GET requests to the MyJDownloader cloud API.
@@ -1511,7 +1569,7 @@ var MyJDApi = class {
    * @returns {Promise<string>} A promise that resolves to the hexadecimal representation of the signature.
    */
   async _signatureCreate(keyBuffer, data) {
-    return await hmacSha256Hex(keyBuffer, data, globalThis.crypto);
+    return await hmacSha256Hex(keyBuffer, data, this._cryptoImpl);
   }
   /**
    * Decrypts AES-CBC encrypted data received from the API using a specific secret token.
@@ -1525,7 +1583,7 @@ var MyJDApi = class {
     if (this._connectionType === "remoteapi") {
       return dataBase64;
     }
-    return await aesDecrypt(secretTokenBuffer, dataBase64, globalThis.crypto);
+    return await aesDecrypt(secretTokenBuffer, dataBase64, this._cryptoImpl);
   }
   /**
    * Encrypts a JSON payload using AES-CBC encryption and a specific secret token.
@@ -1538,7 +1596,7 @@ var MyJDApi = class {
     if (this._connectionType === "remoteapi") {
       return dataStr;
     }
-    return await aesEncrypt(secretTokenBuffer, dataStr, globalThis.crypto);
+    return await aesEncrypt(secretTokenBuffer, dataStr, this._cryptoImpl);
   }
   /**
    * Updates the request ID (rid) to the current timestamp. This ID is used for tracking requests
@@ -1566,9 +1624,8 @@ var MyJDApi = class {
     this._deviceEncryptionToken = null;
     this._devices = null;
     this._connected = false;
-    this._connectionType = "myjd";
-    this._apiUrl = "https://api.jdownloader.org";
-    this._contentType = "application/aesjson-jd; charset=utf-8";
+    this._disposed = false;
+    this._resetCloudEndpoint();
     this._loginSecret = await this._secretCreate(email, password, "server");
     this._deviceSecret = await this._secretCreate(email, password, "device");
     const response = await this.requestApi("/my/connect", "GET", [
@@ -1582,6 +1639,25 @@ var MyJDApi = class {
     await this._updateEncryptionTokens();
     await this.updateDevices();
     return response;
+  }
+  /**
+   * Establishes a cloud (My.JDownloader) session, resetting endpoint state first.
+   * @param {string} email - The MyJDownloader account email.
+   * @param {string} password - The MyJDownloader account password.
+   * @returns {Promise<Object>} The initial connection response.
+   */
+  async connectCloud(email, password) {
+    return await this.connect(email, password);
+  }
+  /**
+   * Establishes a direct connection, resetting endpoint state first.
+   * @param {string} ip - The IP address of the JDownloader client.
+   * @param {number} [port=3128] - The port of the JDownloader client's API.
+   * @param {number} [timeout=3000] - The connection timeout in milliseconds.
+   * @returns {Promise<Object>} The ping response.
+   */
+  async connectDirect(ip, port = 3128, timeout = 3e3) {
+    return await this.directConnect(ip, port, timeout);
   }
   /**
    * Establishes a direct connection to a JDownloader client via its IP and optional port.
@@ -1609,6 +1685,7 @@ var MyJDApi = class {
     this._apiUrl = "http://" + ip + ":" + port;
     this._contentType = "application/json; charset=utf-8";
     this._timeout = timeout;
+    this._disposed = false;
     this._connected = true;
     const respFull = await this.requestApi("/device/ping", "GET", []);
     const response = respFull["data"];
@@ -1659,6 +1736,25 @@ var MyJDApi = class {
     return response;
   }
   /**
+   * Disposes the client: disconnects, disposes all created device handles,
+   * and blocks further requests. Idempotent; connect() re-enables the client.
+   * @returns {Promise<void>}
+   */
+  async dispose() {
+    if (this._disposed)
+      return;
+    try {
+      await this.disconnect();
+    } catch (e) {
+      this._log("warn", "disconnect during dispose failed", e);
+    }
+    this._disposed = true;
+    for (const device of [...this._deviceInstances]) {
+      device.dispose();
+    }
+    this._deviceInstances.clear();
+  }
+  /**
    * Fetches the current list of JDownloader devices connected to the account.
    * @returns {Promise<void>}
    * @throws {MYJDConnectionException|MYJDApiException}
@@ -1680,6 +1776,17 @@ var MyJDApi = class {
     return this._devices;
   }
   /**
+   * Creates and tracks a JDDevice handle so dispose() can clean it up.
+   * @private
+   * @param {Object} deviceDict - Raw device info.
+   * @returns {JDDevice} The tracked device handle.
+   */
+  _makeDevice(deviceDict) {
+    const device = new JDDevice(this, deviceDict);
+    this._deviceInstances.add(device);
+    return device;
+  }
+  /**
    * Retrieves a JDDevice instance, either by name, ID, or the first available device.
    * @param {string} [deviceName=null] - The name of the device to retrieve.
    * @param {string} [deviceId=null] - The ID of the device to retrieve.
@@ -1694,15 +1801,15 @@ var MyJDApi = class {
     if (deviceId !== null) {
       for (const device of this._devices) {
         if (device["id"] === deviceId)
-          return new JDDevice(this, device);
+          return this._makeDevice(device);
       }
     } else if (deviceName !== null) {
       for (const device of this._devices) {
         if (device["name"] === deviceName)
-          return new JDDevice(this, device);
+          return this._makeDevice(device);
       }
     } else if (this._devices.length > 0) {
-      return new JDDevice(this, this._devices[0]);
+      return this._makeDevice(this._devices[0]);
     }
     throw new MYJDDeviceNotFoundException("Device not found\n");
   }
@@ -1718,13 +1825,16 @@ var MyJDApi = class {
    * @throws {MYJDDecodeException} If the response cannot be decrypted or parsed.
    * @throws {MYJDApiException} For API-specific errors (e.g., Auth Failed, Bad Parameters).
    */
-  async requestApi(path, httpMethod = "GET", params = null, action = null, api = null) {
-    return this._requestQueue.run(() => this._requestApiInternal(path, httpMethod, params, action, api));
+  async requestApi(path, httpMethod = "GET", params = null, action = null, api = null, requestOptions = {}) {
+    return this._requestQueue.run(() => this._requestApiInternal(path, httpMethod, params, action, api, requestOptions));
   }
-  async _requestApiInternal(path, httpMethod = "GET", params = null, action = null, api = null) {
+  async _requestApiInternal(path, httpMethod = "GET", params = null, action = null, api = null, requestOptions = {}) {
     if (!api)
       api = this._apiUrl;
     let data = null;
+    if (this._disposed) {
+      throw new MYJDConnectionException("Client disposed\n");
+    }
     if (!this.isConnected() && path !== "/my/connect") {
       throw new MYJDConnectionException("No connection established\n");
     }
@@ -1776,8 +1886,9 @@ var MyJDApi = class {
       }
       finalUrl = api + query;
       try {
-        encryptedResponse = await fetchWithTimeout((url, opts) => fetch(url, opts), finalUrl, { method: "GET" }, this._timeout);
+        encryptedResponse = await fetchWithTimeout(this._fetchImpl, finalUrl, { method: "GET" }, requestOptions.timeoutMs ?? this._timeout, requestOptions.signal);
       } catch (e) {
+        this._log("warn", "GET request failed", path, e);
         throw new MYJDConnectionException("No connection established\n");
       }
     } else {
@@ -1796,12 +1907,13 @@ var MyJDApi = class {
         requestUrl = api + path;
       }
       try {
-        encryptedResponse = await fetchWithTimeout((url, opts) => fetch(url, opts), requestUrl, {
+        encryptedResponse = await fetchWithTimeout(this._fetchImpl, requestUrl, {
           method: "POST",
           headers: { "Content-Type": this._contentType },
           body: encryptedData
-        }, this._timeout);
+        }, requestOptions.timeoutMs ?? this._timeout, requestOptions.signal);
       } catch (e) {
+        this._log("warn", "POST request failed", path, e);
         return null;
       }
     }
@@ -1823,7 +1935,15 @@ var MyJDApi = class {
 ------
 REQUEST_URL: ${api}${path}
 `;
-      throw MYJDApiException.getException(errorMsg["src"], errorMsg["type"], msg);
+      const apiException = MYJDApiException.getException(errorMsg["src"], errorMsg["type"], msg);
+      if (this._onSessionExpired && (errorMsg["type"] === "SESSION" || errorMsg["type"] === "TOKEN_INVALID")) {
+        try {
+          await this._onSessionExpired(apiException);
+        } catch (hookError) {
+          this._log("warn", "onSessionExpired hook failed", hookError);
+        }
+      }
+      throw apiException;
     }
     let response;
     if (action === null) {
