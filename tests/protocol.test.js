@@ -67,7 +67,16 @@ test('large payloads round-trip through encryption', async () => {
 test('reconnect with malformed session token throws decode exception', async () => {
     const fake = createFakeServer({ reconnectSessionToken: 'zz-not-hex' });
     const api = await connectedApi(fake);
+    const originalToken = api.getSessionToken();
     await assert.rejects(api.reconnect(), MYJDDecodeException);
+    assert.equal(api.getSessionToken(), originalToken);
+});
+
+test('connect with malformed session token throws and stays disconnected', async () => {
+    const fake = createFakeServer({ sessionToken: 'zz-not-hex' });
+    const api = new JDApiClient({ fetch: fake.fetch });
+    await assert.rejects(api.connect(fake.email, fake.password), MYJDDecodeException);
+    assert.equal(api.isConnected(), false);
 });
 
 test('session secrets are not exposed by JSON serialization', async () => {
@@ -108,6 +117,42 @@ test('onSessionExpired hook fires on SESSION api errors', async () => {
     const device = api.getDevice();
     await assert.rejects(device.action('/test/echo', []));
     assert.equal(calls, 1);
+});
+
+test('onSessionExpired hook can call reconnect without deadlocking the request queue', async () => {
+    const fake = createFakeServer({
+        handler: (path) => path === '/test/echo'
+            ? { error: { src: 'MYJD', type: 'SESSION' } } : true
+    });
+    let api;
+    api = new JDApiClient({
+        fetch: fake.fetch,
+        onSessionExpired: async () => { await api.reconnect(); }
+    });
+    await api.connect(fake.email, fake.password);
+    const device = api.getDevice();
+    const actionPromise = device.action('/test/echo', []);
+    let timer;
+    const outcome = await Promise.race([
+        actionPromise.then(() => 'resolved', (e) => e),
+        new Promise((resolve) => { timer = setTimeout(() => resolve('timeout'), 3000); })
+    ]);
+    clearTimeout(timer);
+    assert.notEqual(outcome, 'timeout', 'hook deadlocked the request queue');
+    assert.ok(outcome instanceof MYJDApiException);
+    assert.match(outcome.message, /SESSION/);
+    assert.equal(api.isConnected(), true);
+});
+
+test('decrypt failure on a successful response throws decode exception, not raw DOMException', async () => {
+    const api = new JDApiClient({ fetch: async () => new Response('!!!not-base64!!!', { status: 200 }) });
+    api._connected = true;
+    api._serverEncryptionToken = new Uint8Array(32).fill(7).buffer;
+    api._deviceEncryptionToken = new Uint8Array(32).fill(9).buffer;
+    await assert.rejects(
+        api.requestApi('/linkgrabberv2/help', 'GET', [], '/t_session_device'),
+        MYJDDecodeException
+    );
 });
 
 test('dispose is idempotent and blocks further requests', async () => {

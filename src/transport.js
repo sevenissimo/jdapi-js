@@ -30,13 +30,44 @@ export class RequestQueue {
  * @returns {Promise<{status: number, text: string}>} Status and body text.
  */
 export async function fetchWithTimeout(fetchImpl, url, options = {}, timeoutMs = undefined, signal = undefined) {
-    let effectiveSignal = signal;
+    const signals = [];
+    if (signal) signals.push(signal);
+
+    let timer = null;
     if (timeoutMs !== undefined && timeoutMs !== null) {
-        const timeoutSignal = AbortSignal.timeout(timeoutMs);
-        effectiveSignal = signal && typeof AbortSignal.any === 'function'
-            ? AbortSignal.any([signal, timeoutSignal])
-            : timeoutSignal;
+        if (typeof AbortSignal.timeout === 'function') {
+            signals.push(AbortSignal.timeout(timeoutMs));
+        } else {
+            const timeoutController = new AbortController();
+            timer = setTimeout(() => timeoutController.abort(new Error('Request timed out')), timeoutMs);
+            timer.unref?.();
+            signals.push(timeoutController.signal);
+        }
     }
-    const res = await fetchImpl(url, { ...options, signal: effectiveSignal });
-    return { status: res.status, text: await res.text() };
+
+    let effectiveSignal;
+    if (signals.length === 0) {
+        effectiveSignal = undefined;
+    } else if (signals.length === 1) {
+        effectiveSignal = signals[0];
+    } else if (typeof AbortSignal.any === 'function') {
+        effectiveSignal = AbortSignal.any(signals);
+    } else {
+        const combined = new AbortController();
+        for (const source of signals) {
+            if (source.aborted) {
+                combined.abort(source.reason);
+            } else {
+                source.addEventListener('abort', () => combined.abort(source.reason), { once: true });
+            }
+        }
+        effectiveSignal = combined.signal;
+    }
+
+    try {
+        const res = await fetchImpl(url, { ...options, signal: effectiveSignal });
+        return { status: res.status, text: await res.text() };
+    } finally {
+        if (timer !== null) clearTimeout(timer);
+    }
 }

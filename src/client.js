@@ -2,7 +2,9 @@ import {
     MYJDApiException,
     MYJDConnectionException,
     MYJDDecodeException,
-    MYJDDeviceNotFoundException
+    MYJDDeviceNotFoundException,
+    MYJDSessionException,
+    MYJDTokenInvalidException
 } from './exception.js';
 import { JDDevice } from './device.js';
 import {
@@ -16,7 +18,7 @@ import {
 } from './crypto.js';
 import { RequestQueue, fetchWithTimeout } from './transport.js';
 import { ENDPOINTS } from './namespaces/endpoints.js';
-import { adaptParamsForRequest, buildRequestBody } from './protocol.js';
+import { adaptParamsForRequest, buildRequestBody, buildDirectApiUrl } from './protocol.js';
 
 /**
  * @class
@@ -46,12 +48,26 @@ export class JDApiClient {
         this._onSessionExpired = options.onSessionExpired ?? null;
         /** @type {Set<JDDevice>} Device handles created by this client, for dispose(). */
         this._deviceInstances = new Set();
+        /** @type {Map<string, JDDevice>} Live device handles by device id. */
+        this._deviceCache = new Map();
         /** @type {boolean} */
         this._disposed = false;
         /** @type {number} */
         this._requestId = Date.now();
         /** @type {string} */
-        this._baseUrl = options.baseUrl ?? "https://api.jdownloader.org";
+        this._baseUrl = (() => {
+            const raw = options.baseUrl ?? "https://api.jdownloader.org";
+            let parsed;
+            try {
+                parsed = new URL(raw);
+            } catch (e) {
+                throw new TypeError('Invalid baseUrl');
+            }
+            if (parsed.protocol !== 'https:') {
+                throw new TypeError('baseUrl must use https');
+            }
+            return parsed.href.replace(/\/+$/, '');
+        })();
         /** @type {string} */
         this._apiUrl = this._baseUrl;
         /** @type {string} */
@@ -145,31 +161,30 @@ export class JDApiClient {
     }
 
     /**
-     * Generates the new server and device encryption tokens after a successful connect or reconnect.
-     * These are based on the session token and the respective base secrets (`_loginSecret` or `_deviceSecret`).
+     * Computes server/device encryption tokens for a session token without mutating state.
+     * @private
+     * @param {string} sessionToken - Session token (hex).
+     * @param {ArrayBuffer|null} previousServerToken - Previous server token, or null for the first token.
+     * @returns {Promise<{serverEncryptionToken: ArrayBuffer, deviceEncryptionToken: ArrayBuffer}>}
+     */
+    async _computeEncryptionTokens(sessionToken, previousServerToken) {
+        const sessionTokenBuffer = hexToBuffer(sessionToken);
+        const oldToken = previousServerToken ?? this._loginSecret;
+        const serverEncryptionToken = await sha256Digest(concatBuffers(oldToken, sessionTokenBuffer), this._cryptoImpl);
+        const deviceEncryptionToken = await sha256Digest(concatBuffers(this._deviceSecret, sessionTokenBuffer), this._cryptoImpl);
+        return { serverEncryptionToken, deviceEncryptionToken };
+    }
+
+    /**
+     * Replaces the stored encryption tokens using the current session token.
      * @private
      * @returns {Promise<void>}
      */
     async _updateEncryptionTokens() {
         if (this._connectionType === "remoteapi") return;
-
-        let oldToken;
-        // Server encryption token update
-        if (this._serverEncryptionToken === null) {
-            oldToken = this._loginSecret; // Use login secret for the first token
-        } else {
-            oldToken = this._serverEncryptionToken; // Use the previous token for subsequent updates (reconnect)
-        }
-
-        const sessionTokenBuffer = hexToBuffer(this._sessionToken);
-        
-        // serverEncryptionToken = SHA-256(oldToken + sessionToken)
-        let input = concatBuffers(oldToken, sessionTokenBuffer);
-        this._serverEncryptionToken = await sha256Digest(input, this._cryptoImpl);
-
-        // deviceEncryptionToken = SHA-256(deviceSecret + sessionToken)
-        input = concatBuffers(this._deviceSecret, sessionTokenBuffer);
-        this._deviceEncryptionToken = await sha256Digest(input, this._cryptoImpl);
+        const tokens = await this._computeEncryptionTokens(this._sessionToken, this._serverEncryptionToken);
+        this._serverEncryptionToken = tokens.serverEncryptionToken;
+        this._deviceEncryptionToken = tokens.deviceEncryptionToken;
     }
 
     /**
@@ -253,12 +268,19 @@ export class JDApiClient {
             ["email", email],
             ["appkey", this._appKey]
         ]);
+        if (!response || typeof response !== 'object') {
+            throw new MYJDConnectionException("No connection established\n");
+        }
 
-        this._connected = true;
-        this.updateRequestId();
+        // Compute tokens before mutating any session state: a malformed
+        // session token must not leave a half-connected client behind.
+        const tokens = await this._computeEncryptionTokens(response["sessiontoken"], null);
         this._sessionToken = response["sessiontoken"];
         this._regainToken = response["regaintoken"];
-        await this._updateEncryptionTokens();
+        this._serverEncryptionToken = tokens.serverEncryptionToken;
+        this._deviceEncryptionToken = tokens.deviceEncryptionToken;
+        this._connected = true;
+        this.updateRequestId();
         await this.updateDevices();
         return response;
     }
@@ -286,14 +308,18 @@ export class JDApiClient {
 
     /**
      * Establishes a direct connection to a JDownloader client via its IP and optional port.
-     * This bypasses the MyJDownloader cloud entirely.
+     * This bypasses the MyJDownloader cloud entirely. WARNING: the deprecated
+     * RemoteAPI used here is plaintext HTTP and unauthenticated — only use it
+     * on a trusted local network, never expose it to untrusted networks.
      * @param {string} ip - The IP address of the JDownloader client.
      * @param {number} [port=3128] - The port of the JDownloader client's API.
      * @param {number} [timeout=3000] - The connection timeout in milliseconds.
      * @returns {Promise<Object>} A promise that resolves to the API response object (usually { message: 'pong' }).
+     * @throws {TypeError} On invalid ip/port (before any network activity).
      * @throws {MYJDConnectionException|MYJDApiException}
      */
     async directConnect(ip, port = 3128, timeout = 3000) {
+        const apiUrl = buildDirectApiUrl(ip, port);
         this.updateRequestId();
         // Reset tokens (not needed for direct connect)
         this._loginSecret = null;
@@ -310,16 +336,25 @@ export class JDApiClient {
             'type': 'jd'
         }];
         this._connectionType = "remoteapi";
-        this._apiUrl = "http://" + ip + ":" + port;
+        this._apiUrl = apiUrl;
         this._contentType = "application/json; charset=utf-8"; // Direct connect does not use AES/JSON payload
         this._timeout = timeout;
         this._disposed = false;
         this._connected = true;
         
         // Attempt a ping to confirm connection
-        const respFull = await this.requestApi(ENDPOINTS.core.ping.path, "GET", []);
-        const response = respFull['data'];
-        
+        let response;
+        try {
+            const respFull = await this.requestApi(ENDPOINTS.core.ping.path, "GET", []);
+            if (!respFull || typeof respFull !== 'object') {
+                throw new MYJDConnectionException("No connection established\n");
+            }
+            response = respFull['data'];
+        } catch (e) {
+            this._connected = false;
+            throw e;
+        }
+
         this._connected = !!response;
         this.updateRequestId();
         return response;
@@ -337,11 +372,16 @@ export class JDApiClient {
             ["sessiontoken", this._sessionToken],
             ["regaintoken", this._regainToken]
         ]);
-        
+        if (!response || typeof response !== 'object') {
+            throw new MYJDConnectionException("No connection established\n");
+        }
+
+        const tokens = await this._computeEncryptionTokens(response["sessiontoken"], this._serverEncryptionToken);
         this.updateRequestId();
         this._sessionToken = response["sessiontoken"];
         this._regainToken = response["regaintoken"];
-        await this._updateEncryptionTokens();
+        this._serverEncryptionToken = tokens.serverEncryptionToken;
+        this._deviceEncryptionToken = tokens.deviceEncryptionToken;
         return response;
     }
 
@@ -389,6 +429,7 @@ export class JDApiClient {
             device.dispose();
         }
         this._deviceInstances.clear();
+        this._deviceCache.clear();
     }
 
     /**
@@ -401,6 +442,9 @@ export class JDApiClient {
         const response = await this.requestApi(ENDPOINTS.core.listdevices.path, "GET", [
             ["sessiontoken", this._sessionToken]
         ]);
+        if (!response || typeof response !== 'object') {
+            throw new MYJDConnectionException("No connection established\n");
+        }
         this.updateRequestId();
         this._devices = response["list"];
     }
@@ -420,9 +464,33 @@ export class JDApiClient {
      * @returns {JDDevice} The tracked device handle.
      */
     _makeDevice(deviceDict) {
+        const deviceId = deviceDict?.["id"];
+        if (deviceId !== undefined && deviceId !== null) {
+            const cached = this._deviceCache.get(deviceId);
+            if (cached && !cached._deviceDisposed) {
+                return cached;
+            }
+            this._deviceCache.delete(deviceId);
+        }
         const device = new JDDevice(this, deviceDict);
         this._deviceInstances.add(device);
+        if (deviceId !== undefined && deviceId !== null) {
+            this._deviceCache.set(deviceId, device);
+        }
         return device;
+    }
+
+    /**
+     * Forgets a disposed device handle so it can be garbage collected and recreated.
+     * @private
+     * @param {JDDevice} device - The disposed handle.
+     * @returns {void}
+     */
+    _forgetDevice(device) {
+        this._deviceInstances.delete(device);
+        if (device.deviceId !== undefined && device.deviceId !== null) {
+            this._deviceCache.delete(device.deviceId);
+        }
     }
 
     /**
@@ -465,7 +533,20 @@ export class JDApiClient {
      * @throws {MYJDApiException} For API-specific errors (e.g., Auth Failed, Bad Parameters).
      */
     async requestApi(path, httpMethod = "GET", params = null, action = null, api = null, requestOptions = {}) {
-        return this._requestQueue.run(() => this._requestApiInternal(path, httpMethod, params, action, api, requestOptions));
+        try {
+            return await this._requestQueue.run(() => this._requestApiInternal(path, httpMethod, params, action, api, requestOptions));
+        } catch (e) {
+            // The session-expired hook runs outside the queue: it may itself
+            // issue requests (e.g. reconnect) without deadlocking.
+            if (this._onSessionExpired && (e instanceof MYJDSessionException || e instanceof MYJDTokenInvalidException)) {
+                try {
+                    await this._onSessionExpired(e);
+                } catch (hookError) {
+                    this._log('warn', 'onSessionExpired hook failed', hookError);
+                }
+            }
+            throw e;
+        }
     }
 
     async _requestApiInternal(path, httpMethod = "GET", params = null, action = null, api = null, requestOptions = {}) {
@@ -595,28 +676,25 @@ export class JDApiClient {
             let msg = `\n\tSOURCE: ${errorMsg["src"]}\n\tTYPE: ${errorMsg["type"]}\n------\nREQUEST_URL: ${api}${path}\n`;
             
             const apiException = MYJDApiException.getException(errorMsg["src"], errorMsg["type"], msg);
-            if (this._onSessionExpired && (errorMsg["type"] === "SESSION" || errorMsg["type"] === "TOKEN_INVALID")) {
-                try {
-                    await this._onSessionExpired(apiException);
-                } catch (hookError) {
-                    this._log('warn', 'onSessionExpired hook failed', hookError);
-                }
-            }
             throw apiException;
         }
 
         // Decrypt the successful response
         let response;
-        if (action === null) {
-            // General cloud response (GET)
-            if (!this._serverEncryptionToken) {
-                response = await this._decrypt(this._loginSecret, encryptedResponse.text);
+        try {
+            if (action === null) {
+                // General cloud response (GET)
+                if (!this._serverEncryptionToken) {
+                    response = await this._decrypt(this._loginSecret, encryptedResponse.text);
+                } else {
+                    response = await this._decrypt(this._serverEncryptionToken, encryptedResponse.text);
+                }
             } else {
-                response = await this._decrypt(this._serverEncryptionToken, encryptedResponse.text);
+                // Device action response (POST)
+                response = await this._decrypt(this._deviceEncryptionToken, encryptedResponse.text);
             }
-        } else {
-            // Device action response (POST)
-            response = await this._decrypt(this._deviceEncryptionToken, encryptedResponse.text);
+        } catch (e) {
+            throw new MYJDDecodeException(`Failed to decrypt response: ${e.message}`);
         }
 
         // Parse JSON response

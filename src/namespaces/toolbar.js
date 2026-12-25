@@ -12,8 +12,6 @@ export class Toolbar {
     constructor(device) {
         /** @type {JDDevice} */
         this.device = device;
-        /** @type {string} */
-        this.url = "/toolbar";
         /** @type {Object | null} */
         this.status = null;
     }

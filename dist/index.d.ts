@@ -19,6 +19,23 @@ declare class JDApiClient {
     getConnectionType(): any;
 }
 declare class JDDevice {
+    name: string;
+    deviceId: string;
+    deviceType: string;
+    myJD: JDApiClient;
+    accounts: Accounts;
+    config: Config;
+    linkgrabber: Linkgrabber;
+    captcha: Captcha;
+    downloads: Downloads;
+    toolbar: Toolbar;
+    downloadcontroller: DownloadController;
+    extensions: Extension;
+    jd: JD;
+    dialogs: Dialog;
+    reconnect: Reconnect;
+    update: Update;
+    system: System;
     constructor(jd: any, deviceDict: any): any;
     enableDirectConnection(): Promise<any>;
     disableDirectConnection(): any;
@@ -26,12 +43,14 @@ declare class JDDevice {
     action(path: any, params: any, httpAction: any): Promise<any>;
 }
 declare class Accounts {
+    device: JDDevice;
     constructor(device: any): any;
     addAccount(premiumHoster: any, username: any, password: any): Promise<any>;
     addBasicAuth(type: any, hostmask: any, username: any, password: any): Promise<any>;
     disableAccounts(accountIds: any): Promise<any>;
     enableAccounts(accountIds: any): Promise<any>;
     getPremiumHosterUrl(hoster: any): Promise<any>;
+    listAccounts(query: any): Promise<any>;
     listBasicAuth(): Promise<any>;
     listPremiumHoster(): Promise<any>;
     listPremiumHosterUrls(): Promise<any>;
@@ -42,6 +61,7 @@ declare class Accounts {
     updateBasicAuth(basicAuth: any): Promise<any>;
 }
 declare class System {
+    device: JDDevice;
     constructor(device: any): any;
     exitJD(): Promise<any>;
     restartJD(): Promise<any>;
@@ -51,10 +71,12 @@ declare class System {
     getStorageInfo(): Promise<any>;
 }
 declare class JD {
+    device: JDDevice;
     constructor(device: any): any;
     getCoreRevision(): Promise<any>;
 }
 declare class Update {
+    device: JDDevice;
     constructor(device: any): any;
     restartAndUpdate(): Promise<any>;
     runUpdateCheck(): Promise<any>;
@@ -62,15 +84,18 @@ declare class Update {
     updateAvailable(): Promise<any>;
 }
 declare class Config {
+    device: JDDevice;
     constructor(device: any): any;
     list(params: any): Promise<any>;
     listEnum(type: any): Promise<any>;
     get(interfaceName: any, storage: any, key: any): Promise<any>;
     getDefault(interfaceName: any, storage: any, key: any): Promise<any>;
+    query(params: any): Promise<any>;
     reset(interfaceName: any, storage: any, key: any): Promise<any>;
     set(interfaceName: any, storage: any, key: any, value: any): Promise<any>;
 }
 declare class DownloadController {
+    device: JDDevice;
     constructor(device: any): any;
     startDownloads(): Promise<any>;
     stopDownloads(): Promise<any>;
@@ -80,13 +105,16 @@ declare class DownloadController {
     getCurrentState(): Promise<any>;
 }
 declare class Extension {
+    device: JDDevice;
     constructor(device: any): any;
+    list(params: any): Promise<any>;
     install(id: any): Promise<any>;
     isInstalled(id: any): Promise<any>;
     isEnabled(id: any): Promise<any>;
     setEnabled(id: any, enabled: any): Promise<any>;
 }
 declare class Dialog {
+    device: JDDevice;
     constructor(device: any): any;
     answer(id: any, data: any): Promise<any>;
     get(id: any, icon: any, properties: any): Promise<any>;
@@ -94,25 +122,32 @@ declare class Dialog {
     list(): Promise<any>;
 }
 declare class Linkgrabber {
+    device: JDDevice;
     constructor(device: any): any;
     clearList(): Promise<any>;
     moveToDownloadList(linkIds: any, packageIds: any): Promise<any>;
+    queryLinks(params: any): Promise<any>;
     cleanup(action: any, mode: any, selectionType: any, linkIds: any, packageIds: any): Promise<any>;
     addContainer(type_: any, content: any): Promise<any>;
     getDownloadUrls(linkIds: any, packageIds: any, urlDisplayType: any): Promise<any>;
     setPriority(priority: any, linkIds: any, packageIds: any): Promise<any>;
     setEnabled(enable: any, linkIds: any, packageIds: any): Promise<any>;
     getVariants(params: any): Promise<any>;
+    addLinks(params: any): Promise<any>;
     isCollecting(): Promise<any>;
     removeLinks(linkIds: any, packageIds: any): Promise<any>;
     getPackageCount(): Promise<any>;
     renamePackage(packageId: any, newName: any): Promise<any>;
+    queryPackages(params: any): Promise<any>;
     renameLink(linkId: any, newName: any): Promise<any>;
     moveToNewPackage(linkIds: any, packageIds: any, newPkgName: any, downloadPath: any): Promise<any>;
     help(): Promise<any>;
 }
 declare class Downloads {
+    device: JDDevice;
     constructor(device: any): any;
+    queryLinks(params: any): Promise<any>;
+    queryPackages(params: any): Promise<any>;
     cleanup(action: any, mode: any, selectionType: any, linkIds: any, packageIds: any): Promise<any>;
     setEnabled(enable: any, linkIds: any, packageIds: any): Promise<any>;
     forceDownload(linkIds: any, packageIds: any): Promise<any>;
@@ -122,16 +157,20 @@ declare class Downloads {
     moveToNewPackage(linkIds: any, packageIds: any, newPkgName: any, downloadPath: any): Promise<any>;
 }
 declare class Captcha {
+    device: JDDevice;
     constructor(device: any): any;
     list(): Promise<any>;
     get(captchaId: any): Promise<any>;
     solve(captchaId: any, solution: any): Promise<any>;
 }
 declare class Reconnect {
+    device: JDDevice;
     constructor(device: any): any;
     doReconnect(): Promise<any>;
 }
 declare class Toolbar {
+    device: JDDevice;
+    status: any;
     constructor(device: any): any;
     getStatus(params: any): Promise<any>;
     statusDownloadSpeedLimit(): Promise<any>;
@@ -151,8 +190,8 @@ declare class MYJDDecodeException extends MYJDException {
 
 }
 declare class MYJDApiException extends MYJDException {
-    constructor(exceptionSource: any, ...args: any): any;
-    static getException(exceptionSource: any, exceptionType: any, ...args: any): any;
+    constructor(exceptionSource: any, args: any): any;
+    static getException(exceptionSource: any, exceptionType: any, args: any): any;
 }
 declare class MYJDApiCommandNotFoundException extends MYJDApiException {
 

@@ -12,8 +12,6 @@ export class Linkgrabber {
     constructor(device) {
         /** @type {JDDevice} */
         this.device = device;
-        /** @type {string} */
-        this.url = '/linkgrabberv2';
     }
 
     /**
@@ -145,7 +143,7 @@ export class Linkgrabber {
         "destinationFolder": null,
         "overwritePackagizerRules": false
     }]) {
-        return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2/addLinks.path, params);
+        return await this.device.action(ENDPOINTS.linkgrabber.addLinks.path, params);
     }
 
     /**
@@ -172,7 +170,7 @@ export class Linkgrabber {
      * @returns {Promise<number>} A promise that resolves to the package count.
      */
     async getPackageCount() {
-        return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2/getPackageCount.path);
+        return await this.device.action(ENDPOINTS.linkgrabber.getPackageCount.path);
     }
 
     /**
@@ -240,7 +238,7 @@ export class Linkgrabber {
      * @returns {Promise<Object>} A promise that resolves to the help documentation object.
      */
     async help() {
-        return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2/help.path, [], "GET");
+        return await this.device.action(ENDPOINTS.linkgrabber.help.path, [], "GET");
     }
     
     // NOTE: Other methods from the original structure (e.g., getChildrenChanged, getDownFolderHistorySelectBase, moveLinks, setVariant, movePackages, addVariantCopy) are implicitly omitted as they were not implemented in the base JS code.
