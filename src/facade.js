@@ -1,19 +1,19 @@
-import { MyJDApi } from './client.js';
+import { JDApiClient } from './client.js';
 
 /**
- * Creates a small framework-agnostic client facade over MyJDApi:
+ * Creates a small framework-agnostic client facade over JDApiClient:
  * connect once, pick a device (remembered via the optional session
  * store), and dispose everything with one call.
- * @param {Object} [options] - Client options (see MyJDApi) plus sessionStore.
+ * @param {Object} [options] - Client options (see JDApiClient) plus sessionStore.
  * @param {{save: Function, load: Function, clear: Function}} [options.sessionStore] - Optional store for non-secret selection data.
  * @returns {Object} Client facade with connect/getDevice/listDevices/disconnect/dispose and the raw api.
  */
 export function createClient(options = {}) {
     const { sessionStore = null, ...clientOptions } = options;
-    const api = new MyJDApi(clientOptions);
+    const api = new JDApiClient(clientOptions);
 
     return {
-        /** @type {MyJDApi} The underlying client. */
+        /** @type {JDApiClient} The underlying client. */
         api,
         /**
          * Connects to the cloud API and remembers the account email (never the password).

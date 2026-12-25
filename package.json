@@ -1,5 +1,5 @@
 {
-  "name": "jdapi-js",
+  "name": "jdapi",
   "version": "1.0.0",
   "description": "Modern Async JDownloader API Client",
   "main": "dist/jdapi.min.js",
@@ -29,7 +29,7 @@
   ],
   "scripts": {
     "clean": "rm -rf dist",
-    "build:iife": "esbuild src/browser.js --bundle --sourcemap --format=iife --global-name=JDapi --outfile=dist/jdapi.js --target=esnext && esbuild src/browser.js --bundle --minify --sourcemap --format=iife --global-name=JDapi --outfile=dist/jdapi.min.js --target=esnext",
+    "build:iife": "esbuild src/browser.js --bundle --sourcemap --format=iife --global-name=JDApi --outfile=dist/jdapi.js --target=esnext && esbuild src/browser.js --bundle --minify --sourcemap --format=iife --global-name=JDApi --outfile=dist/jdapi.min.js --target=esnext",
     "build:esm": "esbuild src/index.js --bundle --sourcemap --format=esm --outfile=dist/jdapi.esm.js --target=esnext && esbuild src/index.js --bundle --minify --sourcemap --format=esm --outfile=dist/jdapi.esm.min.js --target=esnext",
     "build:dts": "node scripts/gen-dts.mjs",
     "build": "npm run clean && npm run build:iife && npm run build:esm && npm run build:dts",

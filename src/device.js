@@ -24,8 +24,8 @@ import { Update } from './namespaces/update.js';
 export class JDDevice {
     /**
      * @constructor
-     * @param {MyJDApi} jd - The main MyJDApi instance.
-     * @param {Object} deviceDict - The raw device information object from the MyJDApi `listdevices` response.
+     * @param {JDApiClient} jd - The main JDApiClient instance.
+     * @param {Object} deviceDict - The raw device information object from the JDApiClient `listdevices` response.
      */
     constructor(jd, deviceDict) {
         /** @type {string} */
@@ -34,7 +34,7 @@ export class JDDevice {
         this.deviceId = deviceDict["id"];
         /** @type {string} */
         this.deviceType = deviceDict["type"];
-        /** @type {MyJDApi} */
+        /** @type {JDApiClient} */
         this.myJD = jd;
 
         // Initialize controllers

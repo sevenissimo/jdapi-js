@@ -15,22 +15,22 @@ test('entry point re-exports exceptions and constants', () => {
 });
 
 test('package self-import resolves to the ESM build', async () => {
-    const pkg = await import('jdapi-js');
-    assert.equal(typeof pkg.MyJDApi, 'function');
+    const pkg = await import('jdapi');
+    assert.equal(typeof pkg.JDApiClient, 'function');
     assert.equal(typeof pkg.MYJDApiException, 'function');
 });
 
 test('browser and node subpath entries resolve', async () => {
-    const browser = await import('jdapi-js/browser');
-    assert.equal(typeof browser.MyJDApi, 'function');
-    const node = await import('jdapi-js/node');
-    assert.equal(typeof node.MyJDApi, 'function');
+    const browser = await import('jdapi/browser');
+    assert.equal(typeof browser.JDApiClient, 'function');
+    const node = await import('jdapi/node');
+    assert.equal(typeof node.JDApiClient, 'function');
 });
 
 test('generated type declarations cover the public API', async () => {
     const fs = await import('node:fs');
     const dts = fs.readFileSync(new URL('../dist/index.d.ts', import.meta.url), 'utf8');
-    assert.match(dts, /declare class MyJDApi/);
+    assert.match(dts, /declare class JDApiClient/);
     assert.match(dts, /connect\(/);
     assert.match(dts, /declare class JDDevice/);
     assert.match(dts, /EXCEPTION_AUTH_FAILED/);

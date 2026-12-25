@@ -35,11 +35,11 @@ test('createClient connects, remembers the selected device, and disposes', async
     assert.equal(client.api.isConnected(), false);
 });
 
-test('global bundle exposes the JDapi namespace with all exports', () => {
+test('global bundle exposes the JDApi namespace with all exports', () => {
     const code = fs.readFileSync(new URL('../dist/jdapi.js', import.meta.url), 'utf8');
     const sandbox = { TextEncoder, TextDecoder, console };
     vm.runInNewContext(code, sandbox);
-    assert.equal(typeof sandbox.JDapi.MyJDApi, 'function');
-    assert.equal(typeof sandbox.JDapi.createClient, 'function');
-    assert.equal(typeof sandbox.JDapi.MYJDApiException, 'function');
+    assert.equal(typeof sandbox.JDApi.JDApiClient, 'function');
+    assert.equal(typeof sandbox.JDApi.createClient, 'function');
+    assert.equal(typeof sandbox.JDApi.MYJDApiException, 'function');
 });

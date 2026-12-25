@@ -2,7 +2,7 @@
  * Barrel entry point: re-exports the public API assembled from the
  * layered modules (client, device, namespaces, exceptions, constants).
  */
-export { MyJDApi } from './client.js';
+export { JDApiClient } from './client.js';
 export { JDDevice } from './device.js';
 export { createClient } from './facade.js';
 export { createSessionStore, createBrowserSessionStore } from './session-store.js';
