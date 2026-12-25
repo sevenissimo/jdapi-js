@@ -2360,6 +2360,93 @@ REQUEST_URL: ${api}${path}
     return adaptParamsForRequest(params, this._connectionType);
   }
 };
+
+// src/facade.js
+function createClient(options = {}) {
+  const { sessionStore = null, ...clientOptions } = options;
+  const api = new MyJDApi(clientOptions);
+  return {
+    /** @type {MyJDApi} The underlying client. */
+    api,
+    /**
+     * Connects to the cloud API and remembers the account email (never the password).
+     * @param {string} email - Account email.
+     * @param {string} password - Account password.
+     * @returns {Promise<Object>} Connection response.
+     */
+    async connect(email, password) {
+      const response = await api.connectCloud(email, password);
+      sessionStore?.save({ ...sessionStore.load() ?? {}, email });
+      return response;
+    },
+    /**
+     * Lists devices known to the underlying client.
+     * @returns {Object[] | null} Cached device list.
+     */
+    listDevices() {
+      return api.listDevices();
+    },
+    /**
+     * Returns a device handle by name/id, or the remembered/first device.
+     * The selection is saved to the session store when available.
+     * @param {string} [deviceName] - Device name.
+     * @param {string} [deviceId] - Device id.
+     * @returns {Object} Device handle.
+     */
+    getDevice(deviceName = void 0, deviceId = void 0) {
+      const remembered = sessionStore?.load();
+      const device = api.getDevice(deviceName ?? null, deviceId ?? remembered?.deviceId ?? null);
+      if (sessionStore) {
+        sessionStore.save({ ...remembered ?? {}, deviceId: device.deviceId, deviceName: device.name });
+      }
+      return device;
+    },
+    /**
+     * Disconnects from the cloud API.
+     * @returns {Promise<Object>} Disconnect response.
+     */
+    async disconnect() {
+      return await api.disconnect();
+    },
+    /**
+     * Disposes the underlying client and all device handles. Idempotent.
+     * @returns {Promise<void>}
+     */
+    async dispose() {
+      await api.dispose();
+    }
+  };
+}
+
+// src/session-store.js
+function createSessionStore(storage, key = "jdapi-session") {
+  return {
+    save(value) {
+      try {
+        storage?.setItem(key, JSON.stringify(value));
+      } catch (e) {
+      }
+    },
+    load() {
+      try {
+        const raw = storage?.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    },
+    clear() {
+      try {
+        storage?.removeItem(key);
+      } catch (e) {
+      }
+    }
+  };
+}
+function createBrowserSessionStore(key = "jdapi-session") {
+  const storage = typeof globalThis !== "undefined" ? globalThis.localStorage ?? null : null;
+  return createSessionStore(storage, key);
+}
 export {
   Accounts,
   Captcha,
@@ -2436,6 +2523,9 @@ export {
   Reconnect,
   System,
   Toolbar,
-  Update
+  Update,
+  createBrowserSessionStore,
+  createClient,
+  createSessionStore
 };
 //# sourceMappingURL=jdapi.esm.js.map

@@ -4,6 +4,8 @@
  */
 export { MyJDApi } from './client.js';
 export { JDDevice } from './device.js';
+export { createClient } from './facade.js';
+export { createSessionStore, createBrowserSessionStore } from './session-store.js';
 export { Accounts } from './namespaces/accounts.js';
 export { System } from './namespaces/system.js';
 export { JD } from './namespaces/jd.js';
