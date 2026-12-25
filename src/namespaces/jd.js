@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides basic information about the JDownloader core itself.
@@ -19,6 +21,6 @@ export class JD {
      * @returns {Promise<number>} A promise that resolves to the core revision number.
      */
     async getCoreRevision() {
-        return await this.device.action(this.url + "/getCoreRevision");
+        return await this.device.action(ENDPOINTS.jd.getCoreRevision.path);
     }
 }

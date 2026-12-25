@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides methods to manage JDownloader accounts (premium hoster accounts and basic authentication credentials) on a specific device.
@@ -23,7 +25,7 @@ export class Accounts {
      */
     async addAccount(premiumHoster, username, password) {
         const params = [premiumHoster, username, password];
-        return await this.device.action(this.url + "/addAccount", params);
+        return await this.device.action(ENDPOINTS.accounts.addAccount.path, params);
     }
 
     /**
@@ -36,7 +38,7 @@ export class Accounts {
      */
     async addBasicAuth(type, hostmask, username, password) {
         const params = [type, hostmask, username, password];
-        return await this.device.action(this.url + "/addBasicAuth", params);
+        return await this.device.action(ENDPOINTS.accounts.addBasicAuth.path, params);
     }
 
     /**
@@ -46,7 +48,7 @@ export class Accounts {
      */
     async disableAccounts(accountIds) {
         const params = [accountIds];
-        return await this.device.action(this.url + "/disableAccounts", params);
+        return await this.device.action(ENDPOINTS.accounts.disableAccounts.path, params);
     }
 
     /**
@@ -56,7 +58,7 @@ export class Accounts {
      */
     async enableAccounts(accountIds) {
         const params = [accountIds];
-        return await this.device.action(this.url + "/enableAccounts", params);
+        return await this.device.action(ENDPOINTS.accounts.enableAccounts.path, params);
     }
 
     /**
@@ -66,7 +68,7 @@ export class Accounts {
      */
     async getPremiumHosterUrl(hoster) {
         const params = [hoster];
-        return await this.device.action(this.url + "/getPremiumHosterUrl", params);
+        return await this.device.action(ENDPOINTS.accounts.getPremiumHosterUrl.path, params);
     }
 
     /**
@@ -86,7 +88,7 @@ export class Accounts {
         "error": false,
         "UUIDList": [],
     }]) {
-        return await this.device.action(this.url + "/listAccounts", query);
+        return await this.device.action(ENDPOINTS.accounts.listAccounts.path, query);
     }
 
     /**
@@ -94,7 +96,7 @@ export class Accounts {
      * @returns {Promise<Object[]>} A promise that resolves to an array of basic auth objects.
      */
     async listBasicAuth() {
-        return await this.device.action(this.url + "/listBasicAuth");
+        return await this.device.action(ENDPOINTS.accounts.listBasicAuth.path);
     }
 
     /**
@@ -102,7 +104,7 @@ export class Accounts {
      * @returns {Promise<string[]>} A promise that resolves to an array of hoster names.
      */
     async listPremiumHoster() {
-        return await this.device.action(this.url + "/listPremiumHoster");
+        return await this.device.action(ENDPOINTS.accounts.listPremiumHoster.path);
     }
 
     /**
@@ -110,7 +112,7 @@ export class Accounts {
      * @returns {Promise<Object>} A promise that resolves to an object mapping hoster names to URLs.
      */
     async listPremiumHosterUrls() {
-        return await this.device.action(this.url + "/listPremiumHosterUrls");
+        return await this.device.action(ENDPOINTS.accounts.listPremiumHosterUrls.path);
     }
 
     /**
@@ -120,7 +122,7 @@ export class Accounts {
      */
     async refreshAccounts(accountIds) {
         const params = [accountIds];
-        return await this.device.action(this.url + "/refreshAccounts", params);
+        return await this.device.action(ENDPOINTS.accounts.refreshAccounts.path, params);
     }
 
     /**
@@ -130,7 +132,7 @@ export class Accounts {
      */
     async removeAccounts(accountIds) {
         const params = [accountIds];
-        return await this.device.action(this.url + "/removeAccounts", params);
+        return await this.device.action(ENDPOINTS.accounts.removeAccounts.path, params);
     }
 
     /**
@@ -140,7 +142,7 @@ export class Accounts {
      */
     async removeBasicAuths(accountIds) {
         const params = [accountIds];
-        return await this.device.action(this.url + "/removeBasicAuths", params);
+        return await this.device.action(ENDPOINTS.accounts.removeBasicAuths.path, params);
     }
 
     /**
@@ -152,7 +154,7 @@ export class Accounts {
      */
     async setUserNameAndPassword(accountId, username, password) {
         const params = [accountId, username, password];
-        return await this.device.action(this.url + "/setUserNameAndPassword", params);
+        return await this.device.action(ENDPOINTS.accounts.setUserNameAndPassword.path, params);
     }
 
     /**
@@ -161,6 +163,6 @@ export class Accounts {
      * @returns {Promise<Object>} A promise that resolves to the API response object.
      */
     async updateBasicAuth(basicAuth) {
-        return await this.device.action(this.url + "/updateBasicAuth", [basicAuth]);
+        return await this.device.action(ENDPOINTS.accounts.updateBasicAuth.path, [basicAuth]);
     }
 }

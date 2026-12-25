@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides methods to manage JDownloader dialogs (e.g., captchas, configuration prompts) that require user interaction.
@@ -21,7 +23,7 @@ export class Dialog {
      * @returns {Promise<boolean>} A promise that resolves to true if the answer was submitted.
      */
     async answer(id, data) {
-        return await this.device.action(this.url + "/answer", [id, data]);
+        return await this.device.action(ENDPOINTS.dialog.answer.path, [id, data]);
     }
 
     /**
@@ -32,7 +34,7 @@ export class Dialog {
      * @returns {Promise<Object>} A promise that resolves to the detailed dialog object.
      */
     async get(id, icon = true, properties = true) {
-        return await this.device.action(this.url + "/get", [id, icon, properties]);
+        return await this.device.action(ENDPOINTS.dialog.get.path, [id, icon, properties]);
     }
 
     /**
@@ -41,7 +43,7 @@ export class Dialog {
      * @returns {Promise<Object>} A promise that resolves to the type information object.
      */
     async getTypeInfo(dialogType) {
-        return await this.device.action(this.url + "/getTypeInfo", [dialogType]);
+        return await this.device.action(ENDPOINTS.dialog.getTypeInfo.path, [dialogType]);
     }
 
     /**
@@ -49,6 +51,6 @@ export class Dialog {
      * @returns {Promise<Object[]>} A promise that resolves to an array of active dialog objects.
      */
     async list() {
-        return await this.device.action(this.url + "/list");
+        return await this.device.action(ENDPOINTS.dialog.list.path);
     }
 }

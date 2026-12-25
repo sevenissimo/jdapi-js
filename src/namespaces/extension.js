@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides methods to manage JDownloader extensions and add-ons.
@@ -28,7 +30,7 @@ export class Extension {
         "pattern": "",
         "installed": true
     }]) {
-        return await this.device.action(this.url + "/list", params);
+        return await this.device.action(ENDPOINTS.extension.list.path, params);
     }
 
     /**
@@ -37,7 +39,7 @@ export class Extension {
      * @returns {Promise<boolean>} A promise that resolves to true upon success.
      */
     async install(id) {
-        return await this.device.action(this.url + "/install", [id]);
+        return await this.device.action(ENDPOINTS.extension.install.path, [id]);
     }
 
     /**
@@ -46,7 +48,7 @@ export class Extension {
      * @returns {Promise<boolean>} A promise that resolves to true if the extension is installed.
      */
     async isInstalled(id) {
-        return await this.device.action(this.url + "/isInstalled", [id]);
+        return await this.device.action(ENDPOINTS.extension.isInstalled.path, [id]);
     }
 
     /**
@@ -55,7 +57,7 @@ export class Extension {
      * @returns {Promise<boolean>} A promise that resolves to true if the extension is enabled.
      */
     async isEnabled(id) {
-        return await this.device.action(this.url + "/isEnabled", [id]);
+        return await this.device.action(ENDPOINTS.extension.isEnabled.path, [id]);
     }
 
     /**
@@ -65,6 +67,6 @@ export class Extension {
      * @returns {Promise<boolean>} A promise that resolves to true upon success.
      */
     async setEnabled(id, enabled) {
-        return await this.device.action(this.url + "/setEnabled", [id, enabled]);
+        return await this.device.action(ENDPOINTS.extension.setEnabled.path, [id, enabled]);
     }
 }

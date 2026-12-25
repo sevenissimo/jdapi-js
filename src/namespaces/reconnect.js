@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides methods for controlling the reconnection process (used to get a new IP address).
@@ -19,6 +21,6 @@ export class Reconnect {
      * @returns {Promise<boolean>} A promise that resolves to true if the reconnection was initiated.
      */
     async doReconnect() {
-        return await this.device.action(this.url + "/doReconnect");
+        return await this.device.action(ENDPOINTS.reconnect.doReconnect.path);
     }
 }

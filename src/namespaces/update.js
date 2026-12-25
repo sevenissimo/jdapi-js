@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides methods to manage JDownloader updates.
@@ -19,7 +21,7 @@ export class Update {
      * @returns {Promise<boolean>} A promise that resolves to true if the update was initiated.
      */
     async restartAndUpdate() {
-        return await this.device.action(this.url + "/restartAndUpdate");
+        return await this.device.action(ENDPOINTS.update.restartAndUpdate.path);
     }
 
     /**
@@ -27,7 +29,7 @@ export class Update {
      * @returns {Promise<boolean>} A promise that resolves after the check is started.
      */
     async runUpdateCheck() {
-        return await this.device.action(this.url + "/runUpdateCheck");
+        return await this.device.action(ENDPOINTS.update.runUpdateCheck.path);
     }
 
     /**
@@ -35,7 +37,7 @@ export class Update {
      * @returns {Promise<boolean>} A promise that resolves to true if updates are available.
      */
     async isUpdateAvailable() {
-        return await this.device.action(this.url + "/isUpdateAvailable");
+        return await this.device.action(ENDPOINTS.update.isUpdateAvailable.path);
     }
 
     /**

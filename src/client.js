@@ -15,6 +15,7 @@ import {
     aesDecrypt
 } from './crypto.js';
 import { RequestQueue, fetchWithTimeout } from './transport.js';
+import { ENDPOINTS } from './namespaces/endpoints.js';
 import { adaptParamsForRequest, buildRequestBody } from './protocol.js';
 
 /**
@@ -248,7 +249,7 @@ export class MyJDApi {
         this._loginSecret = await this._secretCreate(email, password, "server");
         this._deviceSecret = await this._secretCreate(email, password, "device");
 
-        const response = await this.requestApi("/my/connect", "GET", [
+        const response = await this.requestApi(ENDPOINTS.core.connect.path, "GET", [
             ["email", email],
             ["appkey", this._appKey]
         ]);
@@ -316,7 +317,7 @@ export class MyJDApi {
         this._connected = true;
         
         // Attempt a ping to confirm connection
-        const respFull = await this.requestApi("/device/ping", "GET", []);
+        const respFull = await this.requestApi(ENDPOINTS.core.ping.path, "GET", []);
         const response = respFull['data'];
         
         this._connected = !!response;
@@ -332,7 +333,7 @@ export class MyJDApi {
     async reconnect() {
         if (this._connectionType === "remoteapi") return true;
 
-        const response = await this.requestApi("/my/reconnect", "GET", [
+        const response = await this.requestApi(ENDPOINTS.core.reconnect.path, "GET", [
             ["sessiontoken", this._sessionToken],
             ["regaintoken", this._regainToken]
         ]);
@@ -353,7 +354,7 @@ export class MyJDApi {
         if (this._connectionType === "remoteapi") {
             response = true;
         } else {
-            response = await this.requestApi("/my/disconnect", "GET", [
+            response = await this.requestApi(ENDPOINTS.core.disconnect.path, "GET", [
                 ["sessiontoken", this._sessionToken]
             ]);
         }
@@ -397,7 +398,7 @@ export class MyJDApi {
      */
     async updateDevices() {
         if (this._connectionType === "remoteapi") return;
-        const response = await this.requestApi("/my/listdevices", "GET", [
+        const response = await this.requestApi(ENDPOINTS.core.listdevices.path, "GET", [
             ["sessiontoken", this._sessionToken]
         ]);
         this.updateRequestId();
@@ -474,7 +475,7 @@ export class MyJDApi {
         if (this._disposed) {
             throw new MYJDConnectionException("Client disposed\n");
         }
-        if (!this.isConnected() && path !== "/my/connect") {
+        if (!this.isConnected() && path !== ENDPOINTS.core.connect.path) {
             throw new MYJDConnectionException("No connection established\n");
         }
 

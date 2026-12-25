@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides methods for system-level operations on the JDownloader client (e.g., shutdown, restart, hibernation).
@@ -19,7 +21,7 @@ export class System {
      * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
      */
     async exitJD() {
-        return await this.device.action(this.url + "/exitJD");
+        return await this.device.action(ENDPOINTS.system.exitJD.path);
     }
 
     /**
@@ -27,7 +29,7 @@ export class System {
      * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
      */
     async restartJD() {
-        return await this.device.action(this.url + "/restartJD");
+        return await this.device.action(ENDPOINTS.system.restartJD.path);
     }
 
     /**
@@ -35,7 +37,7 @@ export class System {
      * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
      */
     async hibernateOS() {
-        return await this.device.action(this.url + "/hibernateOS");
+        return await this.device.action(ENDPOINTS.system.hibernateOS.path);
     }
 
     /**
@@ -45,7 +47,7 @@ export class System {
      */
     async shutdownOS(force) {
         const params = [force];
-        return await this.device.action(this.url + "/shutdownOS", params);
+        return await this.device.action(ENDPOINTS.system.shutdownOS.path, params);
     }
 
     /**
@@ -53,7 +55,7 @@ export class System {
      * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
      */
     async standbyOS() {
-        return await this.device.action(this.url + "/standbyOS");
+        return await this.device.action(ENDPOINTS.system.standbyOS.path);
     }
 
     /**
@@ -62,6 +64,6 @@ export class System {
      * @returns {Promise<Object>} A promise that resolves to an object containing storage details.
      */
     async getStorageInfo() {
-        return await this.device.action(this.url + "/getStorageInfos?path");
+        return await this.device.action(ENDPOINTS.system.getStorageInfos.path);
     }
 }
