@@ -6,8 +6,71 @@ import {
     MYJDApiException,
     MYJDConnectionException,
     MYJDDecodeException,
-    MYJDDeviceNotFoundException
+    MYJDDeviceNotFoundException,
+    MYJDApiCommandNotFoundException,
+    MYJDApiInterfaceNotFoundException,
+    MYJDAuthFailedException,
+    MYJDBadParametersException,
+    MYJDBadRequestException,
+    MYJDChallengeFailedException,
+    MYJDEmailForbiddenException,
+    MYJDEmailInvalidException,
+    MYJDErrorEmailNotConfirmedException,
+    MYJDFailedException,
+    MYJDFileNotFoundException,
+    MYJDInternalServerErrorException,
+    MYJDMaintenanceException,
+    MYJDMethodForbiddenException,
+    MYJDOfflineException,
+    MYJDOutdatedException,
+    MYJDOverloadException,
+    MYJDSessionException,
+    MYJDStorageAlreadyExistsException,
+    MYJDStorageInvalidKeyException,
+    MYJDStorageInvalidStorageIdException,
+    MYJDStorageKeyNotFoundException,
+    MYJDStorageLimitReachedException,
+    MYJDStorageNotFoundException,
+    MYJDTokenInvalidException,
+    MYJDTooManyRequestsException,
+    MYJDUnknownException
 } from './exception.js';
+
+export {
+    MYJDException,
+    MYJDApiException,
+    MYJDConnectionException,
+    MYJDDecodeException,
+    MYJDDeviceNotFoundException,
+    MYJDApiCommandNotFoundException,
+    MYJDApiInterfaceNotFoundException,
+    MYJDAuthFailedException,
+    MYJDBadParametersException,
+    MYJDBadRequestException,
+    MYJDChallengeFailedException,
+    MYJDEmailForbiddenException,
+    MYJDEmailInvalidException,
+    MYJDErrorEmailNotConfirmedException,
+    MYJDFailedException,
+    MYJDFileNotFoundException,
+    MYJDInternalServerErrorException,
+    MYJDMaintenanceException,
+    MYJDMethodForbiddenException,
+    MYJDOfflineException,
+    MYJDOutdatedException,
+    MYJDOverloadException,
+    MYJDSessionException,
+    MYJDStorageAlreadyExistsException,
+    MYJDStorageInvalidKeyException,
+    MYJDStorageInvalidStorageIdException,
+    MYJDStorageKeyNotFoundException,
+    MYJDStorageLimitReachedException,
+    MYJDStorageNotFoundException,
+    MYJDTokenInvalidException,
+    MYJDTooManyRequestsException,
+    MYJDUnknownException
+};
+export * from './const.js';
 
 // --- Crypto Utils ---
 /**
@@ -38,6 +101,9 @@ function bufferToHex(buffer) {
  * @returns {ArrayBuffer} The resulting buffer.
  */
 function hexToBuffer(hex) {
+    if (typeof hex !== 'string' || !/^(?:[0-9a-fA-F]{2})*$/.test(hex)) {
+        throw new MYJDDecodeException('Invalid hexadecimal string');
+    }
     const bytes = new Uint8Array(hex.length / 2);
     for (let i = 0; i < bytes.length; i++) {
         bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
@@ -67,9 +133,9 @@ function base64ToBuffer(base64) {
 function bufferToBase64(buffer) {
     let binary = '';
     const bytes = new Uint8Array(buffer);
-    const len = bytes.byteLength;
-    for (let i = 0; i < len; i++) {
-        binary += String.fromCharCode(bytes[i]);
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.byteLength; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
     }
     return btoa(binary);
 }
@@ -256,7 +322,7 @@ export class Accounts {
      * @returns {Promise<Object>} A promise that resolves to the API response object.
      */
     async updateBasicAuth(basicAuth) {
-        return await this.device.action(this.url + "/updateBasicAuth", basicAuth);
+        return await this.device.action(this.url + "/updateBasicAuth", [basicAuth]);
     }
 }
 
@@ -306,7 +372,7 @@ export class System {
      * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
      */
     async shutdownOS(force) {
-        const params = force; 
+        const params = [force];
         return await this.device.action(this.url + "/shutdownOS", params);
     }
 
@@ -425,10 +491,7 @@ export class Config {
      * @returns {Promise<Object>} A promise that resolves to an object listing configuration interfaces.
      */
     async list(params = null) {
-        if (params !== null) {
-            return await this.device.action(this.url + "/list");
-        }
-        return await this.device.action(this.url + "/list", params);
+        return await this.device.action(this.url + "/list", params ?? []);
     }
 
     /**
@@ -1274,6 +1337,8 @@ export class JDDevice {
         this.downloadcontroller = new DownloadController(this);
         /** @type {Extension} */
         this.extensions = new Extension(this);
+        /** @type {JD} */
+        this.jd = new JD(this);
         /** @type {Dialog} */
         this.dialogs = new Dialog(this);
         /** @type {Reconnect} */
@@ -1291,8 +1356,8 @@ export class JDDevice {
         /** @type {number} */
         this._directConnectionConsecutiveFailures = 0;
         
-        // Init async background refresh
-        this._refreshDirectConnections();
+        // Init async background refresh (best-effort: never reject unhandled)
+        this._directConnectionReady = this._refreshDirectConnections().catch(() => {});
     }
 
     /**
@@ -1305,11 +1370,15 @@ export class JDDevice {
         if (this.myJD.getConnectionType() === "remoteapi") {
             return;
         }
-        const response = await this.myJD.requestApi("/device/getDirectConnectionInfos",
-            "POST", null, this._actionUrl());
-        
-        if (response && response['data'] && response['data']['infos'] && response['data']['infos'].length !== 0) {
-            this._updateDirectConnections(response['data']['infos']);
+        try {
+            const response = await this.myJD.requestApi("/device/getDirectConnectionInfos",
+                "POST", null, this._actionUrl());
+
+            if (response && response['data'] && response['data']['infos'] && response['data']['infos'].length !== 0) {
+                this._updateDirectConnections(response['data']['infos']);
+            }
+        } catch (e) {
+            // Direct connection is best-effort; cloud fallback remains available.
         }
     }
 
@@ -1371,6 +1440,7 @@ export class JDDevice {
      * @throws {MYJDConnectionException|MYJDApiException}
      */
     async action(path, params = [], httpAction = "POST") {
+        await this._directConnectionReady;
         let actionUrl = null;
         if (this.myJD.getConnectionType() !== "remoteapi") {
             actionUrl = this._actionUrl();
@@ -1397,7 +1467,12 @@ export class JDDevice {
                 if (Date.now() / 1000 > conn['cooldown']) {
                     const connection = conn['conn'];
                     const api = "http://" + connection["ip"] + ":" + connection["port"];
-                    const response = await this.myJD.requestApi(path, httpAction, params, actionUrl, api);
+                    let response = null;
+                    try {
+                        response = await this.myJD.requestApi(path, httpAction, params, actionUrl, api);
+                    } catch (e) {
+                        if (!(e instanceof MYJDConnectionException)) throw e;
+                    }
                     
                     if (response !== null) {
                         // Success: move to front of list and reset error state
@@ -1459,24 +1534,18 @@ export class MyJDApi {
         this._apiVersion = 1;
         /** @type {Object[] | null} */
         this._devices = null;
-        /** @type {ArrayBuffer | null} */
-        this._loginSecret = null;
-        /** @type {ArrayBuffer | null} */
-        this._deviceSecret = null;
-        /** @type {string | null} */
-        this._sessionToken = null;
-        /** @type {string | null} */
-        this._regainToken = null;
-        /** @type {ArrayBuffer | null} */
-        this._serverEncryptionToken = null;
-        /** @type {ArrayBuffer | null} */
-        this._deviceEncryptionToken = null;
+        // Secrets and tokens are non-enumerable so serializing the client cannot leak them.
+        for (const secretField of ['_loginSecret', '_deviceSecret', '_sessionToken', '_regainToken', '_serverEncryptionToken', '_deviceEncryptionToken']) {
+            Object.defineProperty(this, secretField, { value: null, writable: true, configurable: true, enumerable: false });
+        }
         /** @type {boolean} */
         this._connected = false;
         /** @type {number} */
         this._timeout = 3000;
         /** @type {('myjd' | 'remoteapi')} */
         this._connectionType = "myjd";
+        /** @type {Promise<void>} Serializes requests so the shared rid cannot race. */
+        this._requestQueue = Promise.resolve();
     }
 
     /**
@@ -1514,6 +1583,9 @@ export class MyJDApi {
      * @returns {Promise<ArrayBuffer>} A promise that resolves to the 32-byte SHA-256 hash buffer.
      */
     async _secretCreate(email, password, domain) {
+        if (typeof crypto === 'undefined' || !crypto.subtle) {
+            throw new MYJDConnectionException('crypto.subtle is unavailable; a secure context (HTTPS or localhost) is required');
+        }
         const data = ENC.encode(email.toLowerCase() + password + domain.toLowerCase());
         const hashBuffer = await crypto.subtle.digest('SHA-256', data);
         return hashBuffer;
@@ -1654,6 +1726,8 @@ export class MyJDApi {
         this._devices = null;
         this._connected = false;
         this._connectionType = "myjd";
+        this._apiUrl = "https://api.jdownloader.org";
+        this._contentType = "application/aesjson-jd; charset=utf-8";
 
         // Derive base secrets
         this._loginSecret = await this._secretCreate(email, password, "server");
@@ -1822,6 +1896,13 @@ export class MyJDApi {
      * @throws {MYJDApiException} For API-specific errors (e.g., Auth Failed, Bad Parameters).
      */
     async requestApi(path, httpMethod = "GET", params = null, action = null, api = null) {
+        const run = () => this._requestApiInternal(path, httpMethod, params, action, api);
+        const result = this._requestQueue.then(run, run);
+        this._requestQueue = result.catch(() => {});
+        return result;
+    }
+
+    async _requestApiInternal(path, httpMethod = "GET", params = null, action = null, api = null) {
         if (!api) api = this._apiUrl;
         let data = null;
 
@@ -1891,7 +1972,7 @@ export class MyJDApi {
                     text: await res.text()
                 };
             } catch (e) {
-                return null; 
+                throw new MYJDConnectionException("No connection established\n");
             }
 
         } else {
@@ -1904,8 +1985,6 @@ export class MyJDApi {
             };
             
             data = JSON.stringify(paramsRequest);
-            // Fixes API quirk where 'null' is serialized as '"null"' when part of the parameters array
-            data = data.replace(/"null"/g, "null"); 
 
             // Encrypt the payload using the device encryption token
             const encryptedData = await this._encrypt(this._deviceEncryptionToken, data);
@@ -1954,10 +2033,7 @@ export class MyJDApi {
             }
             
             // Construct detailed error message and throw specific exception
-            let msg = `\n\tSOURCE: ${errorMsg["src"]}\n\tTYPE: ${errorMsg["type"]}\n------\nREQUEST_URL: ${api}${path}`;
-            if (httpMethod === "GET") msg += ""; 
-            msg += "\n";
-            if (data !== null) msg += "DATA:\n" + data;
+            let msg = `\n\tSOURCE: ${errorMsg["src"]}\n\tTYPE: ${errorMsg["type"]}\n------\nREQUEST_URL: ${api}${path}\n`;
             
             throw MYJDApiException.getException(errorMsg["src"], errorMsg["type"], msg);
         }
@@ -2015,7 +2091,9 @@ export class MyJDApi {
         if (params === null) return null;
         let paramsRequest = [];
         for (const param of params) {
-            if (typeof param === 'string') {
+            if (param === null || param === undefined) {
+                paramsRequest.push(null);
+            } else if (typeof param === 'string') {
                 paramsRequest.push(param);
             } else if (Array.isArray(param)) {
                 // Recursively adapt nested arrays

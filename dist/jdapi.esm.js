@@ -1,4 +1,6 @@
 // src/const.js
+var EXCEPTION_MYJD = "MYJD";
+var EXCEPTION_DEVICE = "DEVICE";
 var EXCEPTION_API_COMMAND_NOT_FOUND = "API_COMMAND_NOT_FOUND";
 var EXCEPTION_API_INTERFACE_NOT_FOUND = "API_INTERFACE_NOT_FOUND";
 var EXCEPTION_AUTH_FAILED = "AUTH_FAILED";
@@ -141,6 +143,9 @@ function bufferToHex(buffer) {
   return [...new Uint8Array(buffer)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 function hexToBuffer(hex) {
+  if (typeof hex !== "string" || !/^(?:[0-9a-fA-F]{2})*$/.test(hex)) {
+    throw new MYJDDecodeException("Invalid hexadecimal string");
+  }
   const bytes = new Uint8Array(hex.length / 2);
   for (let i = 0; i < bytes.length; i++) {
     bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
@@ -158,9 +163,9 @@ function base64ToBuffer(base64) {
 function bufferToBase64(buffer) {
   let binary = "";
   const bytes = new Uint8Array(buffer);
-  const len = bytes.byteLength;
-  for (let i = 0; i < len; i++) {
-    binary += String.fromCharCode(bytes[i]);
+  const chunkSize = 32768;
+  for (let i = 0; i < bytes.byteLength; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
   }
   return btoa(binary);
 }
@@ -318,7 +323,7 @@ var Accounts = class {
    * @returns {Promise<Object>} A promise that resolves to the API response object.
    */
   async updateBasicAuth(basicAuth) {
-    return await this.device.action(this.url + "/updateBasicAuth", basicAuth);
+    return await this.device.action(this.url + "/updateBasicAuth", [basicAuth]);
   }
 };
 var System = class {
@@ -357,7 +362,7 @@ var System = class {
    * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
    */
   async shutdownOS(force) {
-    const params = force;
+    const params = [force];
     return await this.device.action(this.url + "/shutdownOS", params);
   }
   /**
@@ -447,10 +452,7 @@ var Config = class {
    * @returns {Promise<Object>} A promise that resolves to an object listing configuration interfaces.
    */
   async list(params = null) {
-    if (params !== null) {
-      return await this.device.action(this.url + "/list");
-    }
-    return await this.device.action(this.url + "/list", params);
+    return await this.device.action(this.url + "/list", params ?? []);
   }
   /**
    * Lists possible values for an enum configuration type.
@@ -1161,6 +1163,7 @@ var JDDevice = class {
     this.toolbar = new Toolbar(this);
     this.downloadcontroller = new DownloadController(this);
     this.extensions = new Extension(this);
+    this.jd = new JD(this);
     this.dialogs = new Dialog(this);
     this.reconnect = new Reconnect(this);
     this.update = new Update(this);
@@ -1169,7 +1172,8 @@ var JDDevice = class {
     this._directConnectionEnabled = true;
     this._directConnectionCooldown = 0;
     this._directConnectionConsecutiveFailures = 0;
-    this._refreshDirectConnections();
+    this._directConnectionReady = this._refreshDirectConnections().catch(() => {
+    });
   }
   /**
    * Retrieves the current direct connection details (IP, port) from the MyJDownloader server.
@@ -1181,14 +1185,17 @@ var JDDevice = class {
     if (this.myJD.getConnectionType() === "remoteapi") {
       return;
     }
-    const response = await this.myJD.requestApi(
-      "/device/getDirectConnectionInfos",
-      "POST",
-      null,
-      this._actionUrl()
-    );
-    if (response && response["data"] && response["data"]["infos"] && response["data"]["infos"].length !== 0) {
-      this._updateDirectConnections(response["data"]["infos"]);
+    try {
+      const response = await this.myJD.requestApi(
+        "/device/getDirectConnectionInfos",
+        "POST",
+        null,
+        this._actionUrl()
+      );
+      if (response && response["data"] && response["data"]["infos"] && response["data"]["infos"].length !== 0) {
+        this._updateDirectConnections(response["data"]["infos"]);
+      }
+    } catch (e) {
     }
   }
   /**
@@ -1244,6 +1251,7 @@ var JDDevice = class {
    * @throws {MYJDConnectionException|MYJDApiException}
    */
   async action(path, params = [], httpAction = "POST") {
+    await this._directConnectionReady;
     let actionUrl = null;
     if (this.myJD.getConnectionType() !== "remoteapi") {
       actionUrl = this._actionUrl();
@@ -1265,7 +1273,13 @@ var JDDevice = class {
         if (Date.now() / 1e3 > conn["cooldown"]) {
           const connection = conn["conn"];
           const api = "http://" + connection["ip"] + ":" + connection["port"];
-          const response2 = await this.myJD.requestApi(path, httpAction, params, actionUrl, api);
+          let response2 = null;
+          try {
+            response2 = await this.myJD.requestApi(path, httpAction, params, actionUrl, api);
+          } catch (e) {
+            if (!(e instanceof MYJDConnectionException))
+              throw e;
+          }
           if (response2 !== null) {
             this._directConnectionInfo.splice(i, 1);
             this._directConnectionInfo.unshift(conn);
@@ -1307,15 +1321,13 @@ var MyJDApi = class {
     this._contentType = "application/aesjson-jd; charset=utf-8";
     this._apiVersion = 1;
     this._devices = null;
-    this._loginSecret = null;
-    this._deviceSecret = null;
-    this._sessionToken = null;
-    this._regainToken = null;
-    this._serverEncryptionToken = null;
-    this._deviceEncryptionToken = null;
+    for (const secretField of ["_loginSecret", "_deviceSecret", "_sessionToken", "_regainToken", "_serverEncryptionToken", "_deviceEncryptionToken"]) {
+      Object.defineProperty(this, secretField, { value: null, writable: true, configurable: true, enumerable: false });
+    }
     this._connected = false;
     this._timeout = 3e3;
     this._connectionType = "myjd";
+    this._requestQueue = Promise.resolve();
   }
   /**
    * Retrieves the current session token.
@@ -1349,6 +1361,9 @@ var MyJDApi = class {
    * @returns {Promise<ArrayBuffer>} A promise that resolves to the 32-byte SHA-256 hash buffer.
    */
   async _secretCreate(email, password, domain) {
+    if (typeof crypto === "undefined" || !crypto.subtle) {
+      throw new MYJDConnectionException("crypto.subtle is unavailable; a secure context (HTTPS or localhost) is required");
+    }
     const data = ENC.encode(email.toLowerCase() + password + domain.toLowerCase());
     const hashBuffer = await crypto.subtle.digest("SHA-256", data);
     return hashBuffer;
@@ -1468,6 +1483,8 @@ var MyJDApi = class {
     this._devices = null;
     this._connected = false;
     this._connectionType = "myjd";
+    this._apiUrl = "https://api.jdownloader.org";
+    this._contentType = "application/aesjson-jd; charset=utf-8";
     this._loginSecret = await this._secretCreate(email, password, "server");
     this._deviceSecret = await this._secretCreate(email, password, "device");
     const response = await this.requestApi("/my/connect", "GET", [
@@ -1618,6 +1635,13 @@ var MyJDApi = class {
    * @throws {MYJDApiException} For API-specific errors (e.g., Auth Failed, Bad Parameters).
    */
   async requestApi(path, httpMethod = "GET", params = null, action = null, api = null) {
+    const run = () => this._requestApiInternal(path, httpMethod, params, action, api);
+    const result = this._requestQueue.then(run, run);
+    this._requestQueue = result.catch(() => {
+    });
+    return result;
+  }
+  async _requestApiInternal(path, httpMethod = "GET", params = null, action = null, api = null) {
     if (!api)
       api = this._apiUrl;
     let data = null;
@@ -1678,7 +1702,7 @@ var MyJDApi = class {
           text: await res.text()
         };
       } catch (e) {
-        return null;
+        throw new MYJDConnectionException("No connection established\n");
       }
     } else {
       const paramsRequest = {
@@ -1688,7 +1712,6 @@ var MyJDApi = class {
         "rid": this._requestId
       };
       data = JSON.stringify(paramsRequest);
-      data = data.replace(/"null"/g, "null");
       const encryptedData = await this._encrypt(this._deviceEncryptionToken, data);
       let requestUrl;
       if (action !== null) {
@@ -1727,12 +1750,8 @@ var MyJDApi = class {
 	SOURCE: ${errorMsg["src"]}
 	TYPE: ${errorMsg["type"]}
 ------
-REQUEST_URL: ${api}${path}`;
-      if (httpMethod === "GET")
-        msg += "";
-      msg += "\n";
-      if (data !== null)
-        msg += "DATA:\n" + data;
+REQUEST_URL: ${api}${path}
+`;
       throw MYJDApiException.getException(errorMsg["src"], errorMsg["type"], msg);
     }
     let response;
@@ -1779,7 +1798,9 @@ REQUEST_URL: ${api}${path}`;
       return null;
     let paramsRequest = [];
     for (const param of params) {
-      if (typeof param === "string") {
+      if (param === null || param === void 0) {
+        paramsRequest.push(null);
+      } else if (typeof param === "string") {
         paramsRequest.push(param);
       } else if (Array.isArray(param)) {
         paramsRequest.push(this._adaptParamsForRequest(param));
@@ -1805,10 +1826,71 @@ export {
   Dialog,
   DownloadController,
   Downloads,
+  EXCEPTION_API_COMMAND_NOT_FOUND,
+  EXCEPTION_API_INTERFACE_NOT_FOUND,
+  EXCEPTION_AUTH_FAILED,
+  EXCEPTION_BAD_PARAMETERS,
+  EXCEPTION_BAD_REQUEST,
+  EXCEPTION_CHALLENGE_FAILED,
+  EXCEPTION_DEVICE,
+  EXCEPTION_EMAIL_FORBIDDEN,
+  EXCEPTION_EMAIL_INVALID,
+  EXCEPTION_ERROR_EMAIL_NOT_CONFIRMED,
+  EXCEPTION_FAILED,
+  EXCEPTION_FILE_NOT_FOUND,
+  EXCEPTION_INTERNAL_SERVER_ERROR,
+  EXCEPTION_MAINTENANCE,
+  EXCEPTION_METHOD_FORBIDDEN,
+  EXCEPTION_MYJD,
+  EXCEPTION_OFFLINE,
+  EXCEPTION_OUTDATED,
+  EXCEPTION_OVERLOAD,
+  EXCEPTION_SESSION,
+  EXCEPTION_STORAGE_ALREADY_EXISTS,
+  EXCEPTION_STORAGE_INVALID_KEY,
+  EXCEPTION_STORAGE_INVALID_STORAGEID,
+  EXCEPTION_STORAGE_KEY_NOT_FOUND,
+  EXCEPTION_STORAGE_LIMIT_REACHED,
+  EXCEPTION_STORAGE_NOT_FOUND,
+  EXCEPTION_TOKEN_INVALID,
+  EXCEPTION_TOO_MANY_REQUESTS,
+  EXCEPTION_UNKNOWN,
   Extension,
   JD,
   JDDevice,
   Linkgrabber,
+  MYJDApiCommandNotFoundException,
+  MYJDApiException,
+  MYJDApiInterfaceNotFoundException,
+  MYJDAuthFailedException,
+  MYJDBadParametersException,
+  MYJDBadRequestException,
+  MYJDChallengeFailedException,
+  MYJDConnectionException,
+  MYJDDecodeException,
+  MYJDDeviceNotFoundException,
+  MYJDEmailForbiddenException,
+  MYJDEmailInvalidException,
+  MYJDErrorEmailNotConfirmedException,
+  MYJDException,
+  MYJDFailedException,
+  MYJDFileNotFoundException,
+  MYJDInternalServerErrorException,
+  MYJDMaintenanceException,
+  MYJDMethodForbiddenException,
+  MYJDOfflineException,
+  MYJDOutdatedException,
+  MYJDOverloadException,
+  MYJDSessionException,
+  MYJDStorageAlreadyExistsException,
+  MYJDStorageInvalidKeyException,
+  MYJDStorageInvalidStorageIdException,
+  MYJDStorageKeyNotFoundException,
+  MYJDStorageLimitReachedException,
+  MYJDStorageNotFoundException,
+  MYJDTokenInvalidException,
+  MYJDTooManyRequestsException,
+  MYJDUnknownException,
   MyJDApi,
   Reconnect,
   System,
