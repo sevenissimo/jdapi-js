@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides methods to manage the Linkgrabber tab (the area where links are collected and analyzed before being added to the download queue).
@@ -19,7 +21,7 @@ export class Linkgrabber {
      * @returns {Promise<boolean>} A promise that resolves to true upon success.
      */
     async clearList() {
-        return await this.device.action(this.url + "/clearList", [], "POST");
+        return await this.device.action(ENDPOINTS.linkgrabber.clearList.path, [], "POST");
     }
 
     /**
@@ -30,7 +32,7 @@ export class Linkgrabber {
      */
     async moveToDownloadList(linkIds, packageIds) {
         const params = [linkIds, packageIds];
-        return await this.device.action(this.url + "/moveToDownloadlist", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.moveToDownloadlist.path, params);
     }
 
     /**
@@ -54,7 +56,7 @@ export class Linkgrabber {
         "variants": true,
         "priority": true
     }]) {
-        return await this.device.action(this.url + "/queryLinks", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.queryLinks.path, params);
     }
 
     /**
@@ -69,7 +71,7 @@ export class Linkgrabber {
     async cleanup(action, mode, selectionType, linkIds = [], packageIds = []) {
         let params = [linkIds, packageIds];
         params = params.concat([action, mode, selectionType]);
-        return await this.device.action(this.url + "/cleanup", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.cleanup.path, params);
     }
 
     /**
@@ -80,7 +82,7 @@ export class Linkgrabber {
      */
     async addContainer(type_, content) {
         const params = [type_, content];
-        return await this.device.action(this.url + "/addContainer", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.addContainer.path, params);
     }
 
     /**
@@ -92,7 +94,7 @@ export class Linkgrabber {
      */
     async getDownloadUrls(linkIds, packageIds, urlDisplayType) {
         const params = [packageIds, linkIds, urlDisplayType];
-        return await this.device.action(this.url + "/getDownloadUrls", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.getDownloadUrls.path, params);
     }
 
     /**
@@ -104,7 +106,7 @@ export class Linkgrabber {
      */
     async setPriority(priority, linkIds, packageIds) {
         const params = [priority, linkIds, packageIds];
-        return await this.device.action(this.url + "/setPriority", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.setPriority.path, params);
     }
 
     /**
@@ -116,7 +118,7 @@ export class Linkgrabber {
      */
     async setEnabled(enable, linkIds, packageIds) {
         const params = [enable, linkIds, packageIds];
-        return await this.device.action(this.url + "/setEnabled", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.setEnabled.path, params);
     }
 
     /**
@@ -125,7 +127,7 @@ export class Linkgrabber {
      * @returns {Promise<Object[]>} A promise that resolves to an array of link variant objects.
      */
     async getVariants(params) {
-        return await this.device.action(this.url + "/getVariants", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.getVariants.path, params);
     }
 
     /**
@@ -143,7 +145,7 @@ export class Linkgrabber {
         "destinationFolder": null,
         "overwritePackagizerRules": false
     }]) {
-        return await this.device.action("/linkgrabberv2/addLinks", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2/addLinks.path, params);
     }
 
     /**
@@ -151,7 +153,7 @@ export class Linkgrabber {
      * @returns {Promise<boolean>} A promise that resolves to true if collecting is in progress.
      */
     async isCollecting() {
-        return await this.device.action(this.url + "/isCollecting");
+        return await this.device.action(ENDPOINTS.linkgrabber.isCollecting.path);
     }
 
     /**
@@ -162,7 +164,7 @@ export class Linkgrabber {
      */
     async removeLinks(linkIds = [], packageIds = []) {
         const params = [linkIds, packageIds];
-        return await this.device.action(this.url + "/removeLinks", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.removeLinks.path, params);
     }
 
     /**
@@ -170,7 +172,7 @@ export class Linkgrabber {
      * @returns {Promise<number>} A promise that resolves to the package count.
      */
     async getPackageCount() {
-        return await this.device.action("/linkgrabberv2/getPackageCount");
+        return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2/getPackageCount.path);
     }
 
     /**
@@ -181,7 +183,7 @@ export class Linkgrabber {
      */
     async renamePackage(packageId, newName) {
         const params = [packageId, newName];
-        return await this.device.action(this.url + "/renamePackage", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.renamePackage.path, params);
     }
 
     /**
@@ -206,7 +208,7 @@ export class Linkgrabber {
         "startAt": 0,
         "status": true
     }]) {
-        return await this.device.action(this.url + "/queryPackages", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.queryPackages.path, params);
     }
 
     /**
@@ -217,7 +219,7 @@ export class Linkgrabber {
      */
     async renameLink(linkId, newName) {
         const params = [linkId, newName];
-        return await this.device.action(this.url + "/renameLink", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.renameLink.path, params);
     }
 
     /**
@@ -230,7 +232,7 @@ export class Linkgrabber {
      */
     async moveToNewPackage(linkIds, packageIds, newPkgName, downloadPath) {
         const params = [linkIds, packageIds, newPkgName, downloadPath];
-        return await this.device.action(this.url + "/movetoNewPackage", params);
+        return await this.device.action(ENDPOINTS.linkgrabber.movetoNewPackage.path, params);
     }
 
     /**
@@ -238,7 +240,7 @@ export class Linkgrabber {
      * @returns {Promise<Object>} A promise that resolves to the help documentation object.
      */
     async help() {
-        return await this.device.action("/linkgrabberv2/help", [], "GET");
+        return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2/help.path, [], "GET");
     }
     
     // NOTE: Other methods from the original structure (e.g., getChildrenChanged, getDownFolderHistorySelectBase, moveLinks, setVariant, movePackages, addVariantCopy) are implicitly omitted as they were not implemented in the base JS code.

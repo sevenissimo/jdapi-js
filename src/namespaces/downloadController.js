@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides methods to control the overall download process (start, stop, pause, speed).
@@ -19,7 +21,7 @@ export class DownloadController {
      * @returns {Promise<boolean>} A promise that resolves to true upon success.
      */
     async startDownloads() {
-        return await this.device.action(this.url + "/start");
+        return await this.device.action(ENDPOINTS.downloadController.start.path);
     }
 
     /**
@@ -27,7 +29,7 @@ export class DownloadController {
      * @returns {Promise<boolean>} A promise that resolves to true upon success.
      */
     async stopDownloads() {
-        return await this.device.action(this.url + "/stop");
+        return await this.device.action(ENDPOINTS.downloadController.stop.path);
     }
 
     /**
@@ -37,7 +39,7 @@ export class DownloadController {
      */
     async pauseDownloads(value) {
         const params = [value];
-        return await this.device.action(this.url + "/pause", params);
+        return await this.device.action(ENDPOINTS.downloadController.pause.path, params);
     }
 
     /**
@@ -45,7 +47,7 @@ export class DownloadController {
      * @returns {Promise<number>} A promise that resolves to the current download speed (Bps).
      */
     async getSpeedInBytes() {
-        return await this.device.action(this.url + "/getSpeedInBps");
+        return await this.device.action(ENDPOINTS.downloadController.getSpeedInBps.path);
     }
 
     /**
@@ -56,7 +58,7 @@ export class DownloadController {
      */
     async forceDownload(linkIds, packageIds) {
         const params = [linkIds, packageIds];
-        return await this.device.action(this.url + "/forceDownload", params);
+        return await this.device.action(ENDPOINTS.downloadController.forceDownload.path, params);
     }
 
     /**
@@ -64,6 +66,6 @@ export class DownloadController {
      * @returns {Promise<string>} A promise that resolves to the current state string.
      */
     async getCurrentState() {
-        return await this.device.action(this.url + "/getCurrentState");
+        return await this.device.action(ENDPOINTS.downloadController.getCurrentState.path);
     }
 }

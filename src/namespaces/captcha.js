@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides methods to handle Captcha challenges requested by hosters.
@@ -19,7 +21,7 @@ export class Captcha {
      * @returns {Promise<Object[]>} A promise that resolves to an array of captcha objects.
      */
     async list() {
-        return await this.device.action(this.url + "/list", []);
+        return await this.device.action(ENDPOINTS.captcha.list.path, []);
     }
 
     /**
@@ -28,7 +30,7 @@ export class Captcha {
      * @returns {Promise<Object>} A promise that resolves to the detailed captcha object.
      */
     async get(captchaId) {
-        return await this.device.action(this.url + "/get", [captchaId]);
+        return await this.device.action(ENDPOINTS.captcha.get.path, [captchaId]);
     }
 
     /**
@@ -38,6 +40,6 @@ export class Captcha {
      * @returns {Promise<boolean>} A promise that resolves to true upon successful submission.
      */
     async solve(captchaId, solution) {
-        return await this.device.action(this.url + "/solve", [captchaId, solution]);
+        return await this.device.action(ENDPOINTS.captcha.solve.path, [captchaId, solution]);
     }
 }

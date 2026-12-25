@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides access to the JDownloader GUI toolbar status and controls.
@@ -22,7 +24,7 @@ export class Toolbar {
      * @returns {Promise<Object>} A promise that resolves to the toolbar status object.
      */
     async getStatus(params = null) {
-        return await this.device.action(this.url + "/getStatus");
+        return await this.device.action(ENDPOINTS.toolbar.getStatus.path);
     }
 
     /**
@@ -41,7 +43,7 @@ export class Toolbar {
     async enableDownloadSpeedLimit() {
         this.limitEnabled = await this.statusDownloadSpeedLimit();
         if (!this.limitEnabled) {
-            await this.device.action(this.url + "/toggleDownloadSpeedLimit");
+            await this.device.action(ENDPOINTS.toolbar.toggleDownloadSpeedLimit.path);
         }
     }
 
@@ -52,7 +54,7 @@ export class Toolbar {
     async disableDownloadSpeedLimit() {
         this.limitEnabled = await this.statusDownloadSpeedLimit();
         if (this.limitEnabled) {
-            await this.device.action(this.url + "/toggleDownloadSpeedLimit");
+            await this.device.action(ENDPOINTS.toolbar.toggleDownloadSpeedLimit.path);
         }
     }
 }

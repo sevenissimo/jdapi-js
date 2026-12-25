@@ -13,6 +13,7 @@ import { Reconnect } from './namespaces/reconnect.js';
 import { System } from './namespaces/system.js';
 import { Toolbar } from './namespaces/toolbar.js';
 import { JD } from './namespaces/jd.js';
+import { ENDPOINTS } from './namespaces/endpoints.js';
 import { Update } from './namespaces/update.js';
 
 /**
@@ -91,7 +92,7 @@ export class JDDevice {
             return;
         }
         try {
-            const response = await this.myJD.requestApi("/device/getDirectConnectionInfos",
+            const response = await this.myJD.requestApi(ENDPOINTS.core.getDirectConnectionInfos.path,
                 "POST", null, this._actionUrl(), null, { signal: this._disposeController.signal });
 
             if (response && response['data'] && response['data']['infos'] && response['data']['infos'].length !== 0) {

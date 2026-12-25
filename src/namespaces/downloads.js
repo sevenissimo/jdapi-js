@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides methods to manage the Downloads tab (the main download queue).
@@ -42,7 +44,7 @@ export class Downloads {
         "status": true,
         "url": true
     }]) {
-        return await this.device.action(this.url + "/queryLinks", params);
+        return await this.device.action(ENDPOINTS.downloads.queryLinks.path, params);
     }
 
     /**
@@ -68,7 +70,7 @@ export class Downloads {
         "startAt": 0,
         "status": true
     }]) {
-        return await this.device.action(this.url + "/queryPackages", params);
+        return await this.device.action(ENDPOINTS.downloads.queryPackages.path, params);
     }
 
     /**
@@ -83,7 +85,7 @@ export class Downloads {
     async cleanup(action, mode, selectionType, linkIds = [], packageIds = []) {
         let params = [linkIds, packageIds];
         params = params.concat([action, mode, selectionType]);
-        return await this.device.action(this.url + "/cleanup", params);
+        return await this.device.action(ENDPOINTS.downloads.cleanup.path, params);
     }
 
     /**
@@ -95,7 +97,7 @@ export class Downloads {
      */
     async setEnabled(enable, linkIds, packageIds) {
         const params = [enable, linkIds, packageIds];
-        return await this.device.action(this.url + "/setEnabled", params);
+        return await this.device.action(ENDPOINTS.downloads.setEnabled.path, params);
     }
 
     /**
@@ -106,7 +108,7 @@ export class Downloads {
      */
     async forceDownload(linkIds = [], packageIds = []) {
         const params = [linkIds, packageIds];
-        return await this.device.action(this.url + "/forceDownload", params);
+        return await this.device.action(ENDPOINTS.downloads.forceDownload.path, params);
     }
 
     /**
@@ -117,7 +119,7 @@ export class Downloads {
      */
     async setDlLocation(directory, packageIds = []) {
         const params = [directory, packageIds];
-        return await this.device.action(this.url + "/setDownloadDirectory", params);
+        return await this.device.action(ENDPOINTS.downloads.setDownloadDirectory.path, params);
     }
 
     /**
@@ -128,7 +130,7 @@ export class Downloads {
      */
     async removeLinks(linkIds = [], packageIds = []) {
         const params = [linkIds, packageIds];
-        return await this.device.action(this.url + "/removeLinks", params);
+        return await this.device.action(ENDPOINTS.downloads.removeLinks.path, params);
     }
 
     /**
@@ -139,7 +141,7 @@ export class Downloads {
      */
     async resetLinks(linkIds, packageIds) {
         const params = [linkIds, packageIds];
-        return await this.device.action(this.url + "/resetLinks", params);
+        return await this.device.action(ENDPOINTS.downloads.resetLinks.path, params);
     }
 
     /**
@@ -152,6 +154,6 @@ export class Downloads {
      */
     async moveToNewPackage(linkIds, packageIds, newPkgName, downloadPath) {
         const params = [linkIds, packageIds, newPkgName, downloadPath];
-        return await this.device.action(this.url + "/movetoNewPackage", params);
+        return await this.device.action(ENDPOINTS.downloads.movetoNewPackage.path, params);
     }
 }

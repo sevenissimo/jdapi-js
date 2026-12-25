@@ -1,3 +1,5 @@
+import { ENDPOINTS } from './endpoints.js';
+
 /**
  * @class
  * @description Provides methods to read and modify configuration settings of JDownloader.
@@ -20,7 +22,7 @@ export class Config {
      * @returns {Promise<Object>} A promise that resolves to an object listing configuration interfaces.
      */
     async list(params = null) {
-        return await this.device.action(this.url + "/list", params ?? []);
+        return await this.device.action(ENDPOINTS.config.list.path, params ?? []);
     }
 
     /**
@@ -29,7 +31,7 @@ export class Config {
      * @returns {Promise<Object[]>} A promise that resolves to an array of possible enum values.
      */
     async listEnum(type) {
-        return await this.device.action(this.url + "/listEnum", [type]);
+        return await this.device.action(ENDPOINTS.config.listEnum.path, [type]);
     }
 
     /**
@@ -41,7 +43,7 @@ export class Config {
      */
     async get(interfaceName, storage, key) {
         const params = [interfaceName, storage, key];
-        return await this.device.action(this.url + "/get", params);
+        return await this.device.action(ENDPOINTS.config.get.path, params);
     }
 
     /**
@@ -53,7 +55,7 @@ export class Config {
      */
     async getDefault(interfaceName, storage, key) {
         const params = [interfaceName, storage, key];
-        return await this.device.action(this.url + "/getDefault", params);
+        return await this.device.action(ENDPOINTS.config.getDefault.path, params);
     }
 
     /**
@@ -70,7 +72,7 @@ export class Config {
         "pattern": "",
         "values": true
     }]) {
-        return await this.device.action(this.url + "/query", params);
+        return await this.device.action(ENDPOINTS.config.query.path, params);
     }
 
     /**
@@ -82,7 +84,7 @@ export class Config {
      */
     async reset(interfaceName, storage, key) {
         const params = [interfaceName, storage, key];
-        return await this.device.action(this.url + "/reset", params);
+        return await this.device.action(ENDPOINTS.config.reset.path, params);
     }
 
     /**
@@ -95,6 +97,6 @@ export class Config {
      */
     async set(interfaceName, storage, key, value) {
         const params = [interfaceName, storage, key, value];
-        return await this.device.action(this.url + "/set", params);
+        return await this.device.action(ENDPOINTS.config.set.path, params);
     }
 }

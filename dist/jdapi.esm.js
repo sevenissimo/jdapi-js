@@ -136,6 +136,378 @@ var EXCEPTION_CLASSES = {
   [EXCEPTION_UNKNOWN]: MYJDUnknownException
 };
 
+// src/namespaces/endpoints.js
+var ENDPOINTS = {
+  "accounts": {
+    "addAccount": {
+      "path": "/accountsV2/addAccount",
+      "method": "POST"
+    },
+    "addBasicAuth": {
+      "path": "/accountsV2/addBasicAuth",
+      "method": "POST"
+    },
+    "disableAccounts": {
+      "path": "/accountsV2/disableAccounts",
+      "method": "POST"
+    },
+    "enableAccounts": {
+      "path": "/accountsV2/enableAccounts",
+      "method": "POST"
+    },
+    "getPremiumHosterUrl": {
+      "path": "/accountsV2/getPremiumHosterUrl",
+      "method": "POST"
+    },
+    "listAccounts": {
+      "path": "/accountsV2/listAccounts",
+      "method": "POST"
+    },
+    "listBasicAuth": {
+      "path": "/accountsV2/listBasicAuth",
+      "method": "POST"
+    },
+    "listPremiumHoster": {
+      "path": "/accountsV2/listPremiumHoster",
+      "method": "POST"
+    },
+    "listPremiumHosterUrls": {
+      "path": "/accountsV2/listPremiumHosterUrls",
+      "method": "POST"
+    },
+    "refreshAccounts": {
+      "path": "/accountsV2/refreshAccounts",
+      "method": "POST"
+    },
+    "removeAccounts": {
+      "path": "/accountsV2/removeAccounts",
+      "method": "POST"
+    },
+    "removeBasicAuths": {
+      "path": "/accountsV2/removeBasicAuths",
+      "method": "POST"
+    },
+    "setUserNameAndPassword": {
+      "path": "/accountsV2/setUserNameAndPassword",
+      "method": "POST"
+    },
+    "updateBasicAuth": {
+      "path": "/accountsV2/updateBasicAuth",
+      "method": "POST"
+    }
+  },
+  "system": {
+    "exitJD": {
+      "path": "/system/exitJD",
+      "method": "POST"
+    },
+    "restartJD": {
+      "path": "/system/restartJD",
+      "method": "POST"
+    },
+    "hibernateOS": {
+      "path": "/system/hibernateOS",
+      "method": "POST"
+    },
+    "shutdownOS": {
+      "path": "/system/shutdownOS",
+      "method": "POST"
+    },
+    "standbyOS": {
+      "path": "/system/standbyOS",
+      "method": "POST"
+    },
+    "getStorageInfos": {
+      "path": "/system/getStorageInfos?path",
+      "method": "POST"
+    }
+  },
+  "jd": {
+    "getCoreRevision": {
+      "path": "/jd/getCoreRevision",
+      "method": "POST"
+    }
+  },
+  "update": {
+    "restartAndUpdate": {
+      "path": "/update/restartAndUpdate",
+      "method": "POST"
+    },
+    "runUpdateCheck": {
+      "path": "/update/runUpdateCheck",
+      "method": "POST"
+    },
+    "isUpdateAvailable": {
+      "path": "/update/isUpdateAvailable",
+      "method": "POST"
+    }
+  },
+  "config": {
+    "list": {
+      "path": "/config/list",
+      "method": "POST"
+    },
+    "listEnum": {
+      "path": "/config/listEnum",
+      "method": "POST"
+    },
+    "get": {
+      "path": "/config/get",
+      "method": "POST"
+    },
+    "getDefault": {
+      "path": "/config/getDefault",
+      "method": "POST"
+    },
+    "query": {
+      "path": "/config/query",
+      "method": "POST"
+    },
+    "reset": {
+      "path": "/config/reset",
+      "method": "POST"
+    },
+    "set": {
+      "path": "/config/set",
+      "method": "POST"
+    }
+  },
+  "downloadController": {
+    "start": {
+      "path": "/downloadcontroller/start",
+      "method": "POST"
+    },
+    "stop": {
+      "path": "/downloadcontroller/stop",
+      "method": "POST"
+    },
+    "pause": {
+      "path": "/downloadcontroller/pause",
+      "method": "POST"
+    },
+    "getSpeedInBps": {
+      "path": "/downloadcontroller/getSpeedInBps",
+      "method": "POST"
+    },
+    "forceDownload": {
+      "path": "/downloadcontroller/forceDownload",
+      "method": "POST"
+    },
+    "getCurrentState": {
+      "path": "/downloadcontroller/getCurrentState",
+      "method": "POST"
+    }
+  },
+  "extension": {
+    "list": {
+      "path": "/extensions/list",
+      "method": "POST"
+    },
+    "install": {
+      "path": "/extensions/install",
+      "method": "POST"
+    },
+    "isInstalled": {
+      "path": "/extensions/isInstalled",
+      "method": "POST"
+    },
+    "isEnabled": {
+      "path": "/extensions/isEnabled",
+      "method": "POST"
+    },
+    "setEnabled": {
+      "path": "/extensions/setEnabled",
+      "method": "POST"
+    }
+  },
+  "dialog": {
+    "answer": {
+      "path": "/dialogs/answer",
+      "method": "POST"
+    },
+    "get": {
+      "path": "/dialogs/get",
+      "method": "POST"
+    },
+    "getTypeInfo": {
+      "path": "/dialogs/getTypeInfo",
+      "method": "POST"
+    },
+    "list": {
+      "path": "/dialogs/list",
+      "method": "POST"
+    }
+  },
+  "linkgrabber": {
+    "clearList": {
+      "path": "/linkgrabberv2/clearList",
+      "method": "POST"
+    },
+    "moveToDownloadlist": {
+      "path": "/linkgrabberv2/moveToDownloadlist",
+      "method": "POST"
+    },
+    "queryLinks": {
+      "path": "/linkgrabberv2/queryLinks",
+      "method": "POST"
+    },
+    "cleanup": {
+      "path": "/linkgrabberv2/cleanup",
+      "method": "POST"
+    },
+    "addContainer": {
+      "path": "/linkgrabberv2/addContainer",
+      "method": "POST"
+    },
+    "getDownloadUrls": {
+      "path": "/linkgrabberv2/getDownloadUrls",
+      "method": "POST"
+    },
+    "setPriority": {
+      "path": "/linkgrabberv2/setPriority",
+      "method": "POST"
+    },
+    "setEnabled": {
+      "path": "/linkgrabberv2/setEnabled",
+      "method": "POST"
+    },
+    "getVariants": {
+      "path": "/linkgrabberv2/getVariants",
+      "method": "POST"
+    },
+    "isCollecting": {
+      "path": "/linkgrabberv2/isCollecting",
+      "method": "POST"
+    },
+    "removeLinks": {
+      "path": "/linkgrabberv2/removeLinks",
+      "method": "POST"
+    },
+    "renamePackage": {
+      "path": "/linkgrabberv2/renamePackage",
+      "method": "POST"
+    },
+    "queryPackages": {
+      "path": "/linkgrabberv2/queryPackages",
+      "method": "POST"
+    },
+    "renameLink": {
+      "path": "/linkgrabberv2/renameLink",
+      "method": "POST"
+    },
+    "movetoNewPackage": {
+      "path": "/linkgrabberv2/movetoNewPackage",
+      "method": "POST"
+    },
+    "addLinks": {
+      "path": "/linkgrabberv2/addLinks",
+      "method": "POST"
+    },
+    "getPackageCount": {
+      "path": "/linkgrabberv2/getPackageCount",
+      "method": "POST"
+    },
+    "help": {
+      "path": "/linkgrabberv2/help",
+      "method": "GET"
+    }
+  },
+  "downloads": {
+    "queryLinks": {
+      "path": "/downloadsV2/queryLinks",
+      "method": "POST"
+    },
+    "queryPackages": {
+      "path": "/downloadsV2/queryPackages",
+      "method": "POST"
+    },
+    "cleanup": {
+      "path": "/downloadsV2/cleanup",
+      "method": "POST"
+    },
+    "setEnabled": {
+      "path": "/downloadsV2/setEnabled",
+      "method": "POST"
+    },
+    "forceDownload": {
+      "path": "/downloadsV2/forceDownload",
+      "method": "POST"
+    },
+    "setDownloadDirectory": {
+      "path": "/downloadsV2/setDownloadDirectory",
+      "method": "POST"
+    },
+    "removeLinks": {
+      "path": "/downloadsV2/removeLinks",
+      "method": "POST"
+    },
+    "resetLinks": {
+      "path": "/downloadsV2/resetLinks",
+      "method": "POST"
+    },
+    "movetoNewPackage": {
+      "path": "/downloadsV2/movetoNewPackage",
+      "method": "POST"
+    }
+  },
+  "captcha": {
+    "list": {
+      "path": "/captcha/list",
+      "method": "POST"
+    },
+    "get": {
+      "path": "/captcha/get",
+      "method": "POST"
+    },
+    "solve": {
+      "path": "/captcha/solve",
+      "method": "POST"
+    }
+  },
+  "reconnect": {
+    "doReconnect": {
+      "path": "/reconnect/doReconnect",
+      "method": "POST"
+    }
+  },
+  "toolbar": {
+    "getStatus": {
+      "path": "/toolbar/getStatus",
+      "method": "POST"
+    },
+    "toggleDownloadSpeedLimit": {
+      "path": "/toolbar/toggleDownloadSpeedLimit",
+      "method": "POST"
+    }
+  },
+  "core": {
+    "connect": {
+      "path": "/my/connect",
+      "method": "GET"
+    },
+    "reconnect": {
+      "path": "/my/reconnect",
+      "method": "GET"
+    },
+    "disconnect": {
+      "path": "/my/disconnect",
+      "method": "GET"
+    },
+    "listdevices": {
+      "path": "/my/listdevices",
+      "method": "GET"
+    },
+    "ping": {
+      "path": "/device/ping",
+      "method": "GET"
+    },
+    "getDirectConnectionInfos": {
+      "path": "/device/getDirectConnectionInfos",
+      "method": "POST"
+    }
+  }
+};
+
 // src/namespaces/accounts.js
 var Accounts = class {
   /**
@@ -155,7 +527,7 @@ var Accounts = class {
    */
   async addAccount(premiumHoster, username, password) {
     const params = [premiumHoster, username, password];
-    return await this.device.action(this.url + "/addAccount", params);
+    return await this.device.action(ENDPOINTS.accounts.addAccount.path, params);
   }
   /**
    * Adds basic authentication credentials (e.g., for file access via HTTP/FTP).
@@ -167,7 +539,7 @@ var Accounts = class {
    */
   async addBasicAuth(type, hostmask, username, password) {
     const params = [type, hostmask, username, password];
-    return await this.device.action(this.url + "/addBasicAuth", params);
+    return await this.device.action(ENDPOINTS.accounts.addBasicAuth.path, params);
   }
   /**
    * Disables the specified accounts by their IDs.
@@ -176,7 +548,7 @@ var Accounts = class {
    */
   async disableAccounts(accountIds) {
     const params = [accountIds];
-    return await this.device.action(this.url + "/disableAccounts", params);
+    return await this.device.action(ENDPOINTS.accounts.disableAccounts.path, params);
   }
   /**
    * Enables the specified accounts by their IDs.
@@ -185,7 +557,7 @@ var Accounts = class {
    */
   async enableAccounts(accountIds) {
     const params = [accountIds];
-    return await this.device.action(this.url + "/enableAccounts", params);
+    return await this.device.action(ENDPOINTS.accounts.enableAccounts.path, params);
   }
   /**
    * Retrieves the URL for a specific premium hoster login page.
@@ -194,7 +566,7 @@ var Accounts = class {
    */
   async getPremiumHosterUrl(hoster) {
     const params = [hoster];
-    return await this.device.action(this.url + "/getPremiumHosterUrl", params);
+    return await this.device.action(ENDPOINTS.accounts.getPremiumHosterUrl.path, params);
   }
   /**
    * Lists all premium accounts, optionally filtering the returned data fields.
@@ -213,28 +585,28 @@ var Accounts = class {
     "error": false,
     "UUIDList": []
   }]) {
-    return await this.device.action(this.url + "/listAccounts", query);
+    return await this.device.action(ENDPOINTS.accounts.listAccounts.path, query);
   }
   /**
    * Lists all configured basic authentication credentials.
    * @returns {Promise<Object[]>} A promise that resolves to an array of basic auth objects.
    */
   async listBasicAuth() {
-    return await this.device.action(this.url + "/listBasicAuth");
+    return await this.device.action(ENDPOINTS.accounts.listBasicAuth.path);
   }
   /**
    * Lists all supported premium hosters.
    * @returns {Promise<string[]>} A promise that resolves to an array of hoster names.
    */
   async listPremiumHoster() {
-    return await this.device.action(this.url + "/listPremiumHoster");
+    return await this.device.action(ENDPOINTS.accounts.listPremiumHoster.path);
   }
   /**
    * Lists all URLs of supported premium hosters.
    * @returns {Promise<Object>} A promise that resolves to an object mapping hoster names to URLs.
    */
   async listPremiumHosterUrls() {
-    return await this.device.action(this.url + "/listPremiumHosterUrls");
+    return await this.device.action(ENDPOINTS.accounts.listPremiumHosterUrls.path);
   }
   /**
    * Forces a refresh check for the validity/traffic of the specified accounts.
@@ -243,7 +615,7 @@ var Accounts = class {
    */
   async refreshAccounts(accountIds) {
     const params = [accountIds];
-    return await this.device.action(this.url + "/refreshAccounts", params);
+    return await this.device.action(ENDPOINTS.accounts.refreshAccounts.path, params);
   }
   /**
    * Removes the specified accounts by their IDs.
@@ -252,7 +624,7 @@ var Accounts = class {
    */
   async removeAccounts(accountIds) {
     const params = [accountIds];
-    return await this.device.action(this.url + "/removeAccounts", params);
+    return await this.device.action(ENDPOINTS.accounts.removeAccounts.path, params);
   }
   /**
    * Removes the specified basic authentication entries by their IDs.
@@ -261,7 +633,7 @@ var Accounts = class {
    */
   async removeBasicAuths(accountIds) {
     const params = [accountIds];
-    return await this.device.action(this.url + "/removeBasicAuths", params);
+    return await this.device.action(ENDPOINTS.accounts.removeBasicAuths.path, params);
   }
   /**
    * Updates the username and/or password for an existing premium account.
@@ -272,7 +644,7 @@ var Accounts = class {
    */
   async setUserNameAndPassword(accountId, username, password) {
     const params = [accountId, username, password];
-    return await this.device.action(this.url + "/setUserNameAndPassword", params);
+    return await this.device.action(ENDPOINTS.accounts.setUserNameAndPassword.path, params);
   }
   /**
    * Updates an existing basic authentication entry.
@@ -280,7 +652,7 @@ var Accounts = class {
    * @returns {Promise<Object>} A promise that resolves to the API response object.
    */
   async updateBasicAuth(basicAuth) {
-    return await this.device.action(this.url + "/updateBasicAuth", [basicAuth]);
+    return await this.device.action(ENDPOINTS.accounts.updateBasicAuth.path, [basicAuth]);
   }
 };
 
@@ -299,7 +671,7 @@ var Captcha = class {
    * @returns {Promise<Object[]>} A promise that resolves to an array of captcha objects.
    */
   async list() {
-    return await this.device.action(this.url + "/list", []);
+    return await this.device.action(ENDPOINTS.captcha.list.path, []);
   }
   /**
    * Retrieves detailed information, including the image (Base64 encoded), for a specific captcha challenge.
@@ -307,7 +679,7 @@ var Captcha = class {
    * @returns {Promise<Object>} A promise that resolves to the detailed captcha object.
    */
   async get(captchaId) {
-    return await this.device.action(this.url + "/get", [captchaId]);
+    return await this.device.action(ENDPOINTS.captcha.get.path, [captchaId]);
   }
   /**
    * Submits a solution for a specific captcha challenge.
@@ -316,7 +688,7 @@ var Captcha = class {
    * @returns {Promise<boolean>} A promise that resolves to true upon successful submission.
    */
   async solve(captchaId, solution) {
-    return await this.device.action(this.url + "/solve", [captchaId, solution]);
+    return await this.device.action(ENDPOINTS.captcha.solve.path, [captchaId, solution]);
   }
 };
 
@@ -336,7 +708,7 @@ var Config = class {
    * @returns {Promise<Object>} A promise that resolves to an object listing configuration interfaces.
    */
   async list(params = null) {
-    return await this.device.action(this.url + "/list", params ?? []);
+    return await this.device.action(ENDPOINTS.config.list.path, params ?? []);
   }
   /**
    * Lists possible values for an enum configuration type.
@@ -344,7 +716,7 @@ var Config = class {
    * @returns {Promise<Object[]>} A promise that resolves to an array of possible enum values.
    */
   async listEnum(type) {
-    return await this.device.action(this.url + "/listEnum", [type]);
+    return await this.device.action(ENDPOINTS.config.listEnum.path, [type]);
   }
   /**
    * Retrieves the current value of a specific configuration key.
@@ -355,7 +727,7 @@ var Config = class {
    */
   async get(interfaceName, storage, key) {
     const params = [interfaceName, storage, key];
-    return await this.device.action(this.url + "/get", params);
+    return await this.device.action(ENDPOINTS.config.get.path, params);
   }
   /**
    * Retrieves the default value of a specific configuration key.
@@ -366,7 +738,7 @@ var Config = class {
    */
   async getDefault(interfaceName, storage, key) {
     const params = [interfaceName, storage, key];
-    return await this.device.action(this.url + "/getDefault", params);
+    return await this.device.action(ENDPOINTS.config.getDefault.path, params);
   }
   /**
    * Queries configuration settings based on filtering criteria.
@@ -382,7 +754,7 @@ var Config = class {
     "pattern": "",
     "values": true
   }]) {
-    return await this.device.action(this.url + "/query", params);
+    return await this.device.action(ENDPOINTS.config.query.path, params);
   }
   /**
    * Resets a specific configuration key to its default value.
@@ -393,7 +765,7 @@ var Config = class {
    */
   async reset(interfaceName, storage, key) {
     const params = [interfaceName, storage, key];
-    return await this.device.action(this.url + "/reset", params);
+    return await this.device.action(ENDPOINTS.config.reset.path, params);
   }
   /**
    * Sets the value of a specific configuration key.
@@ -405,7 +777,7 @@ var Config = class {
    */
   async set(interfaceName, storage, key, value) {
     const params = [interfaceName, storage, key, value];
-    return await this.device.action(this.url + "/set", params);
+    return await this.device.action(ENDPOINTS.config.set.path, params);
   }
 };
 
@@ -426,7 +798,7 @@ var Dialog = class {
    * @returns {Promise<boolean>} A promise that resolves to true if the answer was submitted.
    */
   async answer(id, data) {
-    return await this.device.action(this.url + "/answer", [id, data]);
+    return await this.device.action(ENDPOINTS.dialog.answer.path, [id, data]);
   }
   /**
    * Retrieves detailed information about a specific dialog, optionally including the icon and properties.
@@ -436,7 +808,7 @@ var Dialog = class {
    * @returns {Promise<Object>} A promise that resolves to the detailed dialog object.
    */
   async get(id, icon = true, properties = true) {
-    return await this.device.action(this.url + "/get", [id, icon, properties]);
+    return await this.device.action(ENDPOINTS.dialog.get.path, [id, icon, properties]);
   }
   /**
    * Retrieves static information about a specific dialog type.
@@ -444,14 +816,14 @@ var Dialog = class {
    * @returns {Promise<Object>} A promise that resolves to the type information object.
    */
   async getTypeInfo(dialogType) {
-    return await this.device.action(this.url + "/getTypeInfo", [dialogType]);
+    return await this.device.action(ENDPOINTS.dialog.getTypeInfo.path, [dialogType]);
   }
   /**
    * Lists all currently active dialogs waiting for user input.
    * @returns {Promise<Object[]>} A promise that resolves to an array of active dialog objects.
    */
   async list() {
-    return await this.device.action(this.url + "/list");
+    return await this.device.action(ENDPOINTS.dialog.list.path);
   }
 };
 
@@ -470,14 +842,14 @@ var DownloadController = class {
    * @returns {Promise<boolean>} A promise that resolves to true upon success.
    */
   async startDownloads() {
-    return await this.device.action(this.url + "/start");
+    return await this.device.action(ENDPOINTS.downloadController.start.path);
   }
   /**
    * Stops all active downloads in JDownloader.
    * @returns {Promise<boolean>} A promise that resolves to true upon success.
    */
   async stopDownloads() {
-    return await this.device.action(this.url + "/stop");
+    return await this.device.action(ENDPOINTS.downloadController.stop.path);
   }
   /**
    * Pauses or unpauses all downloads.
@@ -486,14 +858,14 @@ var DownloadController = class {
    */
   async pauseDownloads(value) {
     const params = [value];
-    return await this.device.action(this.url + "/pause", params);
+    return await this.device.action(ENDPOINTS.downloadController.pause.path, params);
   }
   /**
    * Retrieves the current aggregate download speed in Bytes per second.
    * @returns {Promise<number>} A promise that resolves to the current download speed (Bps).
    */
   async getSpeedInBytes() {
-    return await this.device.action(this.url + "/getSpeedInBps");
+    return await this.device.action(ENDPOINTS.downloadController.getSpeedInBps.path);
   }
   /**
    * Forces the download of specific links or packages, interrupting the current queue order.
@@ -503,14 +875,14 @@ var DownloadController = class {
    */
   async forceDownload(linkIds, packageIds) {
     const params = [linkIds, packageIds];
-    return await this.device.action(this.url + "/forceDownload", params);
+    return await this.device.action(ENDPOINTS.downloadController.forceDownload.path, params);
   }
   /**
    * Retrieves the current state of the download controller (e.g., 'STOPPED', 'RUNNING', 'PAUSED').
    * @returns {Promise<string>} A promise that resolves to the current state string.
    */
   async getCurrentState() {
-    return await this.device.action(this.url + "/getCurrentState");
+    return await this.device.action(ENDPOINTS.downloadController.getCurrentState.path);
   }
 };
 
@@ -552,7 +924,7 @@ var Downloads = class {
     "status": true,
     "url": true
   }]) {
-    return await this.device.action(this.url + "/queryLinks", params);
+    return await this.device.action(ENDPOINTS.downloads.queryLinks.path, params);
   }
   /**
    * Queries packages in the download list, optionally filtering the returned data fields.
@@ -577,7 +949,7 @@ var Downloads = class {
     "startAt": 0,
     "status": true
   }]) {
-    return await this.device.action(this.url + "/queryPackages", params);
+    return await this.device.action(ENDPOINTS.downloads.queryPackages.path, params);
   }
   /**
    * Cleans up the Download list based on defined criteria (e.g., removing completed, failed, or offline links).
@@ -591,7 +963,7 @@ var Downloads = class {
   async cleanup(action, mode, selectionType, linkIds = [], packageIds = []) {
     let params = [linkIds, packageIds];
     params = params.concat([action, mode, selectionType]);
-    return await this.device.action(this.url + "/cleanup", params);
+    return await this.device.action(ENDPOINTS.downloads.cleanup.path, params);
   }
   /**
    * Enables or disables specified links or packages in the download list.
@@ -602,7 +974,7 @@ var Downloads = class {
    */
   async setEnabled(enable, linkIds, packageIds) {
     const params = [enable, linkIds, packageIds];
-    return await this.device.action(this.url + "/setEnabled", params);
+    return await this.device.action(ENDPOINTS.downloads.setEnabled.path, params);
   }
   /**
    * Forces the download of specific links or packages, interrupting the current queue order.
@@ -612,7 +984,7 @@ var Downloads = class {
    */
   async forceDownload(linkIds = [], packageIds = []) {
     const params = [linkIds, packageIds];
-    return await this.device.action(this.url + "/forceDownload", params);
+    return await this.device.action(ENDPOINTS.downloads.forceDownload.path, params);
   }
   /**
    * Sets the download directory for specified packages.
@@ -622,7 +994,7 @@ var Downloads = class {
    */
   async setDlLocation(directory, packageIds = []) {
     const params = [directory, packageIds];
-    return await this.device.action(this.url + "/setDownloadDirectory", params);
+    return await this.device.action(ENDPOINTS.downloads.setDownloadDirectory.path, params);
   }
   /**
    * Removes specified links or packages from the download list (moving them to the trash).
@@ -632,7 +1004,7 @@ var Downloads = class {
    */
   async removeLinks(linkIds = [], packageIds = []) {
     const params = [linkIds, packageIds];
-    return await this.device.action(this.url + "/removeLinks", params);
+    return await this.device.action(ENDPOINTS.downloads.removeLinks.path, params);
   }
   /**
    * Resets the download status of specified links/packages, allowing them to be downloaded again.
@@ -642,7 +1014,7 @@ var Downloads = class {
    */
   async resetLinks(linkIds, packageIds) {
     const params = [linkIds, packageIds];
-    return await this.device.action(this.url + "/resetLinks", params);
+    return await this.device.action(ENDPOINTS.downloads.resetLinks.path, params);
   }
   /**
    * Moves specified links into a brand new package within the download list.
@@ -654,7 +1026,7 @@ var Downloads = class {
    */
   async moveToNewPackage(linkIds, packageIds, newPkgName, downloadPath) {
     const params = [linkIds, packageIds, newPkgName, downloadPath];
-    return await this.device.action(this.url + "/movetoNewPackage", params);
+    return await this.device.action(ENDPOINTS.downloads.movetoNewPackage.path, params);
   }
 };
 
@@ -682,7 +1054,7 @@ var Extension = class {
     "pattern": "",
     "installed": true
   }]) {
-    return await this.device.action(this.url + "/list", params);
+    return await this.device.action(ENDPOINTS.extension.list.path, params);
   }
   /**
    * Installs an extension by its ID (if available).
@@ -690,7 +1062,7 @@ var Extension = class {
    * @returns {Promise<boolean>} A promise that resolves to true upon success.
    */
   async install(id) {
-    return await this.device.action(this.url + "/install", [id]);
+    return await this.device.action(ENDPOINTS.extension.install.path, [id]);
   }
   /**
    * Checks if a specific extension is installed.
@@ -698,7 +1070,7 @@ var Extension = class {
    * @returns {Promise<boolean>} A promise that resolves to true if the extension is installed.
    */
   async isInstalled(id) {
-    return await this.device.action(this.url + "/isInstalled", [id]);
+    return await this.device.action(ENDPOINTS.extension.isInstalled.path, [id]);
   }
   /**
    * Checks if a specific extension is currently enabled.
@@ -706,7 +1078,7 @@ var Extension = class {
    * @returns {Promise<boolean>} A promise that resolves to true if the extension is enabled.
    */
   async isEnabled(id) {
-    return await this.device.action(this.url + "/isEnabled", [id]);
+    return await this.device.action(ENDPOINTS.extension.isEnabled.path, [id]);
   }
   /**
    * Enables or disables a specific extension.
@@ -715,7 +1087,7 @@ var Extension = class {
    * @returns {Promise<boolean>} A promise that resolves to true upon success.
    */
   async setEnabled(id, enabled) {
-    return await this.device.action(this.url + "/setEnabled", [id, enabled]);
+    return await this.device.action(ENDPOINTS.extension.setEnabled.path, [id, enabled]);
   }
 };
 
@@ -734,7 +1106,7 @@ var Linkgrabber = class {
    * @returns {Promise<boolean>} A promise that resolves to true upon success.
    */
   async clearList() {
-    return await this.device.action(this.url + "/clearList", [], "POST");
+    return await this.device.action(ENDPOINTS.linkgrabber.clearList.path, [], "POST");
   }
   /**
    * Moves specific links and/or packages from the Linkgrabber to the Download List.
@@ -744,7 +1116,7 @@ var Linkgrabber = class {
    */
   async moveToDownloadList(linkIds, packageIds) {
     const params = [linkIds, packageIds];
-    return await this.device.action(this.url + "/moveToDownloadlist", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.moveToDownloadlist.path, params);
   }
   /**
    * Queries specific links within the Linkgrabber packages, optionally filtering the returned data fields.
@@ -767,7 +1139,7 @@ var Linkgrabber = class {
     "variants": true,
     "priority": true
   }]) {
-    return await this.device.action(this.url + "/queryLinks", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.queryLinks.path, params);
   }
   /**
    * Cleans up the Linkgrabber list based on defined criteria (e.g., removing duplicates, offline links).
@@ -781,7 +1153,7 @@ var Linkgrabber = class {
   async cleanup(action, mode, selectionType, linkIds = [], packageIds = []) {
     let params = [linkIds, packageIds];
     params = params.concat([action, mode, selectionType]);
-    return await this.device.action(this.url + "/cleanup", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.cleanup.path, params);
   }
   /**
    * Adds a link container file (e.g., DLC, CCF, RSDF content as a base64 string) to the Linkgrabber.
@@ -791,7 +1163,7 @@ var Linkgrabber = class {
    */
   async addContainer(type_, content) {
     const params = [type_, content];
-    return await this.device.action(this.url + "/addContainer", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.addContainer.path, params);
   }
   /**
    * Retrieves the final download URLs for specified links or packages.
@@ -802,7 +1174,7 @@ var Linkgrabber = class {
    */
   async getDownloadUrls(linkIds, packageIds, urlDisplayType) {
     const params = [packageIds, linkIds, urlDisplayType];
-    return await this.device.action(this.url + "/getDownloadUrls", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.getDownloadUrls.path, params);
   }
   /**
    * Sets the priority for specified links or packages in the Linkgrabber.
@@ -813,7 +1185,7 @@ var Linkgrabber = class {
    */
   async setPriority(priority, linkIds, packageIds) {
     const params = [priority, linkIds, packageIds];
-    return await this.device.action(this.url + "/setPriority", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.setPriority.path, params);
   }
   /**
    * Enables or disables specified links or packages in the Linkgrabber.
@@ -824,7 +1196,7 @@ var Linkgrabber = class {
    */
   async setEnabled(enable, linkIds, packageIds) {
     const params = [enable, linkIds, packageIds];
-    return await this.device.action(this.url + "/setEnabled", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.setEnabled.path, params);
   }
   /**
    * Retrieves available variants (e.g., different file mirrors or download options) for links/packages.
@@ -832,7 +1204,7 @@ var Linkgrabber = class {
    * @returns {Promise<Object[]>} A promise that resolves to an array of link variant objects.
    */
   async getVariants(params) {
-    return await this.device.action(this.url + "/getVariants", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.getVariants.path, params);
   }
   /**
    * Adds raw links to the Linkgrabber, providing package and configuration details.
@@ -849,14 +1221,14 @@ var Linkgrabber = class {
     "destinationFolder": null,
     "overwritePackagizerRules": false
   }]) {
-    return await this.device.action("/linkgrabberv2/addLinks", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2 / addLinks.path, params);
   }
   /**
    * Checks if the Linkgrabber is currently busy collecting or analyzing links.
    * @returns {Promise<boolean>} A promise that resolves to true if collecting is in progress.
    */
   async isCollecting() {
-    return await this.device.action(this.url + "/isCollecting");
+    return await this.device.action(ENDPOINTS.linkgrabber.isCollecting.path);
   }
   /**
    * Removes specified links or packages from the Linkgrabber list.
@@ -866,14 +1238,14 @@ var Linkgrabber = class {
    */
   async removeLinks(linkIds = [], packageIds = []) {
     const params = [linkIds, packageIds];
-    return await this.device.action(this.url + "/removeLinks", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.removeLinks.path, params);
   }
   /**
    * Retrieves the count of packages currently in the Linkgrabber.
    * @returns {Promise<number>} A promise that resolves to the package count.
    */
   async getPackageCount() {
-    return await this.device.action("/linkgrabberv2/getPackageCount");
+    return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2 / getPackageCount.path);
   }
   /**
    * Renames a specific package in the Linkgrabber.
@@ -883,7 +1255,7 @@ var Linkgrabber = class {
    */
   async renamePackage(packageId, newName) {
     const params = [packageId, newName];
-    return await this.device.action(this.url + "/renamePackage", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.renamePackage.path, params);
   }
   /**
    * Queries packages in the Linkgrabber, optionally filtering the returned data fields.
@@ -907,7 +1279,7 @@ var Linkgrabber = class {
     "startAt": 0,
     "status": true
   }]) {
-    return await this.device.action(this.url + "/queryPackages", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.queryPackages.path, params);
   }
   /**
    * Renames a specific link within a package.
@@ -917,7 +1289,7 @@ var Linkgrabber = class {
    */
   async renameLink(linkId, newName) {
     const params = [linkId, newName];
-    return await this.device.action(this.url + "/renameLink", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.renameLink.path, params);
   }
   /**
    * Moves specified links into a brand new package with a defined name and path.
@@ -929,14 +1301,14 @@ var Linkgrabber = class {
    */
   async moveToNewPackage(linkIds, packageIds, newPkgName, downloadPath) {
     const params = [linkIds, packageIds, newPkgName, downloadPath];
-    return await this.device.action(this.url + "/movetoNewPackage", params);
+    return await this.device.action(ENDPOINTS.linkgrabber.movetoNewPackage.path, params);
   }
   /**
    * Retrieves the API help documentation for the Linkgrabber V2 interface.
    * @returns {Promise<Object>} A promise that resolves to the help documentation object.
    */
   async help() {
-    return await this.device.action("/linkgrabberv2/help", [], "GET");
+    return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2 / help.path, [], "GET");
   }
   // NOTE: Other methods from the original structure (e.g., getChildrenChanged, getDownFolderHistorySelectBase, moveLinks, setVariant, movePackages, addVariantCopy) are implicitly omitted as they were not implemented in the base JS code.
 };
@@ -956,7 +1328,7 @@ var Reconnect = class {
    * @returns {Promise<boolean>} A promise that resolves to true if the reconnection was initiated.
    */
   async doReconnect() {
-    return await this.device.action(this.url + "/doReconnect");
+    return await this.device.action(ENDPOINTS.reconnect.doReconnect.path);
   }
 };
 
@@ -975,21 +1347,21 @@ var System = class {
    * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
    */
   async exitJD() {
-    return await this.device.action(this.url + "/exitJD");
+    return await this.device.action(ENDPOINTS.system.exitJD.path);
   }
   /**
    * Restarts the JDownloader application.
    * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
    */
   async restartJD() {
-    return await this.device.action(this.url + "/restartJD");
+    return await this.device.action(ENDPOINTS.system.restartJD.path);
   }
   /**
    * Commands the underlying operating system to hibernate (suspend to disk).
    * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
    */
   async hibernateOS() {
-    return await this.device.action(this.url + "/hibernateOS");
+    return await this.device.action(ENDPOINTS.system.hibernateOS.path);
   }
   /**
    * Commands the underlying operating system to shutdown.
@@ -998,14 +1370,14 @@ var System = class {
    */
   async shutdownOS(force) {
     const params = [force];
-    return await this.device.action(this.url + "/shutdownOS", params);
+    return await this.device.action(ENDPOINTS.system.shutdownOS.path, params);
   }
   /**
    * Commands the underlying operating system to standby (suspend to RAM).
    * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
    */
   async standbyOS() {
-    return await this.device.action(this.url + "/standbyOS");
+    return await this.device.action(ENDPOINTS.system.standbyOS.path);
   }
   /**
    * Retrieves storage information about the file system where JDownloader is running,
@@ -1013,7 +1385,7 @@ var System = class {
    * @returns {Promise<Object>} A promise that resolves to an object containing storage details.
    */
   async getStorageInfo() {
-    return await this.device.action(this.url + "/getStorageInfos?path");
+    return await this.device.action(ENDPOINTS.system.getStorageInfos.path);
   }
 };
 
@@ -1034,7 +1406,7 @@ var Toolbar = class {
    * @returns {Promise<Object>} A promise that resolves to the toolbar status object.
    */
   async getStatus(params = null) {
-    return await this.device.action(this.url + "/getStatus");
+    return await this.device.action(ENDPOINTS.toolbar.getStatus.path);
   }
   /**
    * Internal method to determine if the download speed limit is currently active.
@@ -1051,7 +1423,7 @@ var Toolbar = class {
   async enableDownloadSpeedLimit() {
     this.limitEnabled = await this.statusDownloadSpeedLimit();
     if (!this.limitEnabled) {
-      await this.device.action(this.url + "/toggleDownloadSpeedLimit");
+      await this.device.action(ENDPOINTS.toolbar.toggleDownloadSpeedLimit.path);
     }
   }
   /**
@@ -1061,7 +1433,7 @@ var Toolbar = class {
   async disableDownloadSpeedLimit() {
     this.limitEnabled = await this.statusDownloadSpeedLimit();
     if (this.limitEnabled) {
-      await this.device.action(this.url + "/toggleDownloadSpeedLimit");
+      await this.device.action(ENDPOINTS.toolbar.toggleDownloadSpeedLimit.path);
     }
   }
 };
@@ -1081,7 +1453,7 @@ var JD = class {
    * @returns {Promise<number>} A promise that resolves to the core revision number.
    */
   async getCoreRevision() {
-    return await this.device.action(this.url + "/getCoreRevision");
+    return await this.device.action(ENDPOINTS.jd.getCoreRevision.path);
   }
 };
 
@@ -1100,21 +1472,21 @@ var Update = class {
    * @returns {Promise<boolean>} A promise that resolves to true if the update was initiated.
    */
   async restartAndUpdate() {
-    return await this.device.action(this.url + "/restartAndUpdate");
+    return await this.device.action(ENDPOINTS.update.restartAndUpdate.path);
   }
   /**
    * Forces JDownloader to run a check for new updates.
    * @returns {Promise<boolean>} A promise that resolves after the check is started.
    */
   async runUpdateCheck() {
-    return await this.device.action(this.url + "/runUpdateCheck");
+    return await this.device.action(ENDPOINTS.update.runUpdateCheck.path);
   }
   /**
    * Checks if updates are currently available after a check has been performed.
    * @returns {Promise<boolean>} A promise that resolves to true if updates are available.
    */
   async isUpdateAvailable() {
-    return await this.device.action(this.url + "/isUpdateAvailable");
+    return await this.device.action(ENDPOINTS.update.isUpdateAvailable.path);
   }
   /**
    * Runs an update check and then returns whether an update is available.
@@ -1172,7 +1544,7 @@ var JDDevice = class {
     }
     try {
       const response = await this.myJD.requestApi(
-        "/device/getDirectConnectionInfos",
+        ENDPOINTS.core.getDirectConnectionInfos.path,
         "POST",
         null,
         this._actionUrl(),
@@ -1628,7 +2000,7 @@ var MyJDApi = class {
     this._resetCloudEndpoint();
     this._loginSecret = await this._secretCreate(email, password, "server");
     this._deviceSecret = await this._secretCreate(email, password, "device");
-    const response = await this.requestApi("/my/connect", "GET", [
+    const response = await this.requestApi(ENDPOINTS.core.connect.path, "GET", [
       ["email", email],
       ["appkey", this._appKey]
     ]);
@@ -1687,7 +2059,7 @@ var MyJDApi = class {
     this._timeout = timeout;
     this._disposed = false;
     this._connected = true;
-    const respFull = await this.requestApi("/device/ping", "GET", []);
+    const respFull = await this.requestApi(ENDPOINTS.core.ping.path, "GET", []);
     const response = respFull["data"];
     this._connected = !!response;
     this.updateRequestId();
@@ -1701,7 +2073,7 @@ var MyJDApi = class {
   async reconnect() {
     if (this._connectionType === "remoteapi")
       return true;
-    const response = await this.requestApi("/my/reconnect", "GET", [
+    const response = await this.requestApi(ENDPOINTS.core.reconnect.path, "GET", [
       ["sessiontoken", this._sessionToken],
       ["regaintoken", this._regainToken]
     ]);
@@ -1720,7 +2092,7 @@ var MyJDApi = class {
     if (this._connectionType === "remoteapi") {
       response = true;
     } else {
-      response = await this.requestApi("/my/disconnect", "GET", [
+      response = await this.requestApi(ENDPOINTS.core.disconnect.path, "GET", [
         ["sessiontoken", this._sessionToken]
       ]);
     }
@@ -1762,7 +2134,7 @@ var MyJDApi = class {
   async updateDevices() {
     if (this._connectionType === "remoteapi")
       return;
-    const response = await this.requestApi("/my/listdevices", "GET", [
+    const response = await this.requestApi(ENDPOINTS.core.listdevices.path, "GET", [
       ["sessiontoken", this._sessionToken]
     ]);
     this.updateRequestId();
@@ -1835,7 +2207,7 @@ var MyJDApi = class {
     if (this._disposed) {
       throw new MYJDConnectionException("Client disposed\n");
     }
-    if (!this.isConnected() && path !== "/my/connect") {
+    if (!this.isConnected() && path !== ENDPOINTS.core.connect.path) {
       throw new MYJDConnectionException("No connection established\n");
     }
     let encryptedResponse;
