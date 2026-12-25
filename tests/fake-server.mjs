@@ -24,6 +24,7 @@ export function createFakeServer(options = {}) {
     const email = options.email ?? 'user@example.com';
     const password = options.password ?? 'secret-password';
     const sessionToken = options.sessionToken ?? '00112233445566778899aabbccddeeff';
+    const devices = options.devices ?? [{ name: 'Fake', id: 'dev1', type: 'jd' }];
     const captured = [];
 
     let loginSecret = sha256(email.toLowerCase(), password, 'server');
@@ -48,7 +49,7 @@ export function createFakeServer(options = {}) {
         }
         if (method === 'GET' && path === '/my/listdevices') {
             const rid = Number(parsed.searchParams.get('rid'));
-            return encryptedJson(serverToken, { list: [{ name: 'Fake', id: 'dev1', type: 'jd' }], rid });
+            return encryptedJson(serverToken, { list: devices, rid });
         }
         if (method === 'GET' && path === '/my/reconnect') {
             const rid = Number(parsed.searchParams.get('rid'));

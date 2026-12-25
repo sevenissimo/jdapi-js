@@ -30,6 +30,34 @@ export function adaptParamsForRequest(params, connectionType) {
 }
 
 /**
+ * Validates a direct-connection host/port and builds its base URL.
+ * Rejects anything that would alter the URL structure (userinfo, path, spaces).
+ * @param {string} ip - Hostname, IPv4 or IPv6 literal (brackets optional for IPv6).
+ * @param {number|string} port - Port, integer in 1-65535.
+ * @returns {string} Base URL such as `http://127.0.0.1:3128`.
+ */
+export function buildDirectApiUrl(ip, port) {
+    if (typeof ip !== 'string' || ip.trim() === '') {
+        throw new TypeError('Invalid direct connection host');
+    }
+    const portNumber = Number(port);
+    if (!Number.isInteger(portNumber) || portNumber < 1 || portNumber > 65535) {
+        throw new TypeError('Invalid direct connection port');
+    }
+    const host = ip.includes(':') && !ip.startsWith('[') ? `[${ip}]` : ip;
+    let url;
+    try {
+        url = new URL(`http://${host}:${portNumber}`);
+    } catch (e) {
+        throw new TypeError('Invalid direct connection host');
+    }
+    if (url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+        throw new TypeError('Invalid direct connection host');
+    }
+    return url.origin;
+}
+
+/**
  * Builds the JSON request envelope sent (encrypted) to the API.
  * @param {Object} args - Envelope parts.
  * @param {number} args.apiVersion - API version.

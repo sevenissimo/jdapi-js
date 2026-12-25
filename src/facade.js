@@ -1,4 +1,13 @@
 import { JDApiClient } from './client.js';
+import { MYJDDeviceNotFoundException } from './exception.js';
+
+function safeLoad(sessionStore) {
+    try {
+        return sessionStore?.load() ?? null;
+    } catch (e) {
+        return null;
+    }
+}
 
 /**
  * Creates a small framework-agnostic client facade over JDApiClient:
@@ -23,7 +32,7 @@ export function createClient(options = {}) {
          */
         async connect(email, password) {
             const response = await api.connectCloud(email, password);
-            sessionStore?.save({ ...(sessionStore.load() ?? {}), email });
+            sessionStore?.save({ ...(safeLoad(sessionStore) ?? {}), email });
             return response;
         },
         /**
@@ -41,8 +50,28 @@ export function createClient(options = {}) {
          * @returns {Object} Device handle.
          */
         getDevice(deviceName = undefined, deviceId = undefined) {
-            const remembered = sessionStore?.load();
-            const device = api.getDevice(deviceName ?? null, deviceId ?? remembered?.deviceId ?? null);
+            const remembered = safeLoad(sessionStore);
+            let device;
+            if (deviceName !== undefined || deviceId !== undefined) {
+                // Explicit selection always wins over the remembered one.
+                device = api.getDevice(deviceName ?? null, deviceId ?? null);
+            } else {
+                const candidates = [];
+                if (remembered?.deviceId) candidates.push([null, remembered.deviceId]);
+                if (remembered?.deviceName) candidates.push([remembered.deviceName, null]);
+                candidates.push([null, null]);
+                for (const [name, id] of candidates) {
+                    try {
+                        device = api.getDevice(name, id);
+                        break;
+                    } catch (e) {
+                        if (!(e instanceof MYJDDeviceNotFoundException)) throw e;
+                    }
+                }
+                if (!device) {
+                    throw new MYJDDeviceNotFoundException("Device not found\n");
+                }
+            }
             if (sessionStore) {
                 sessionStore.save({ ...(remembered ?? {}), deviceId: device.deviceId, deviceName: device.name });
             }

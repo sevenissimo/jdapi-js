@@ -12,8 +12,6 @@ export class DownloadController {
     constructor(device) {
         /** @type {JDDevice} */
         this.device = device;
-        /** @type {string} */
-        this.url = '/downloadcontroller';
     }
 
     /**

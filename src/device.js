@@ -14,6 +14,7 @@ import { System } from './namespaces/system.js';
 import { Toolbar } from './namespaces/toolbar.js';
 import { JD } from './namespaces/jd.js';
 import { ENDPOINTS } from './namespaces/endpoints.js';
+import { buildDirectApiUrl } from './protocol.js';
 import { Update } from './namespaces/update.js';
 
 /**
@@ -162,6 +163,11 @@ export class JDDevice {
         this._deviceDisposed = true;
         this._disposeController.abort();
         this.disableDirectConnection();
+        try {
+            this.myJD?._forgetDevice?.(this);
+        } catch (e) {
+            // Deregistration is best-effort (foreign/fake client objects may not provide it).
+        }
     }
 
     /**
@@ -203,7 +209,13 @@ export class JDDevice {
                 const conn = this._directConnectionInfo[i];
                 if (Date.now() / 1000 > conn['cooldown']) {
                     const connection = conn['conn'];
-                    const api = "http://" + connection["ip"] + ":" + connection["port"];
+                    let api;
+                    try {
+                        api = buildDirectApiUrl(connection["ip"], connection["port"]);
+                    } catch (e) {
+                        conn['cooldown'] = (Date.now() / 1000) + 60;
+                        continue;
+                    }
                     let response = null;
                     try {
                         response = await this.myJD.requestApi(path, httpAction, params, actionUrl, api);

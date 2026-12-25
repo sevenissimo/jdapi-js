@@ -44,6 +44,51 @@ function classBlock(text, openIndex) {
 const declarations = [];
 const exportedNames = [];
 
+// Public instance fields that method extraction cannot see (no methods to infer from).
+const EXTRA_PROPERTIES = {
+    JDDevice: [
+        'name: string', 'deviceId: string', 'deviceType: string', 'myJD: JDApiClient',
+        'accounts: Accounts', 'config: Config', 'linkgrabber: Linkgrabber', 'captcha: Captcha',
+        'downloads: Downloads', 'toolbar: Toolbar', 'downloadcontroller: DownloadController',
+        'extensions: Extension', 'jd: JD', 'dialogs: Dialog', 'reconnect: Reconnect',
+        'update: Update', 'system: System'
+    ],
+    Accounts: ['device: JDDevice'],
+    System: ['device: JDDevice'],
+    JD: ['device: JDDevice'],
+    Update: ['device: JDDevice'],
+    Config: ['device: JDDevice'],
+    DownloadController: ['device: JDDevice'],
+    Extension: ['device: JDDevice'],
+    Dialog: ['device: JDDevice'],
+    Linkgrabber: ['device: JDDevice'],
+    Downloads: ['device: JDDevice'],
+    Captcha: ['device: JDDevice'],
+    Reconnect: ['device: JDDevice'],
+    Toolbar: ['device: JDDevice', 'status: any']
+};
+
+function splitTopLevelParams(rawParams) {
+    const parts = [];
+    let depth = 0;
+    let quote = null;
+    let current = '';
+    for (const ch of rawParams) {
+        if (quote) {
+            current += ch;
+            if (ch === quote) quote = null;
+            continue;
+        }
+        if (ch === '"' || ch === "'" || ch === '`') { quote = ch; current += ch; continue; }
+        if ('([{'.includes(ch)) depth++;
+        if (')]}'.includes(ch)) depth--;
+        if (ch === ',' && depth === 0) { parts.push(current); current = ''; continue; }
+        current += ch;
+    }
+    if (current.trim()) parts.push(current);
+    return parts;
+}
+
 for (const file of classFiles) {
     const text = fs.readFileSync(path.join(root, file), 'utf8');
     const classPattern = /export class (\w+)(?:\s+extends\s+(\w+))?\s*\{/g;
@@ -52,19 +97,21 @@ for (const file of classFiles) {
         const [, name, parent] = match;
         exportedNames.push(name);
         const body = classBlock(text, match.index + match[0].length - 1);
-        const methods = [];
-        for (const line of body.split('\n')) {
-            const method = line.match(/^\s{4}(static\s+)?(async\s+)?(\w+)\(([^)]*)\)\s*\{/);
-            if (!method) continue;
+        const members = [...(EXTRA_PROPERTIES[name] ?? [])].map((p) => `    ${p};`);
+        const methodPattern = /^\s{4}(static\s+)?(async\s+)?(\w+)\(([\s\S]*?)\)\s*\{/gm;
+        let method;
+        while ((method = methodPattern.exec(body)) !== null) {
             const [, isStatic, isAsync, methodName, rawParams] = method;
             if (methodName.startsWith('_')) continue;
-            const params = rawParams.split(',').map((p) => p.split('=')[0].trim()).filter(Boolean);
+            const params = splitTopLevelParams(rawParams)
+                .map((p) => p.split('=')[0].trim().replace(/^\.\.\./, ''))
+                .filter((p) => /^\w+$/.test(p));
             const paramTypes = params.map((p) => `${p}: any`).join(', ');
             const returnType = isAsync ? 'Promise<any>' : 'any';
-            methods.push(`    ${isStatic ? 'static ' : ''}${methodName}(${paramTypes}): ${returnType};`);
+            members.push(`    ${isStatic ? 'static ' : ''}${methodName}(${paramTypes}): ${returnType};`);
         }
         const extendsClause = parent ? ` extends ${parent}` : '';
-        declarations.push(`declare class ${name}${extendsClause} {\n${methods.join('\n')}\n}`);
+        declarations.push(`declare class ${name}${extendsClause} {\n${members.join('\n')}\n}`);
     }
 }
 

@@ -12,8 +12,6 @@ export class Accounts {
     constructor(device) {
         /** @type {JDDevice} */
         this.device = device;
-        /** @type {string} */
-        this.url = "/accountsV2";
     }
 
     /**

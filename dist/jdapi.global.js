@@ -243,370 +243,285 @@ var JDApi = (() => {
   var ENDPOINTS = {
     "accounts": {
       "addAccount": {
-        "path": "/accountsV2/addAccount",
-        "method": "POST"
+        "path": "/accountsV2/addAccount"
       },
       "addBasicAuth": {
-        "path": "/accountsV2/addBasicAuth",
-        "method": "POST"
+        "path": "/accountsV2/addBasicAuth"
       },
       "disableAccounts": {
-        "path": "/accountsV2/disableAccounts",
-        "method": "POST"
+        "path": "/accountsV2/disableAccounts"
       },
       "enableAccounts": {
-        "path": "/accountsV2/enableAccounts",
-        "method": "POST"
+        "path": "/accountsV2/enableAccounts"
       },
       "getPremiumHosterUrl": {
-        "path": "/accountsV2/getPremiumHosterUrl",
-        "method": "POST"
+        "path": "/accountsV2/getPremiumHosterUrl"
       },
       "listAccounts": {
-        "path": "/accountsV2/listAccounts",
-        "method": "POST"
+        "path": "/accountsV2/listAccounts"
       },
       "listBasicAuth": {
-        "path": "/accountsV2/listBasicAuth",
-        "method": "POST"
+        "path": "/accountsV2/listBasicAuth"
       },
       "listPremiumHoster": {
-        "path": "/accountsV2/listPremiumHoster",
-        "method": "POST"
+        "path": "/accountsV2/listPremiumHoster"
       },
       "listPremiumHosterUrls": {
-        "path": "/accountsV2/listPremiumHosterUrls",
-        "method": "POST"
+        "path": "/accountsV2/listPremiumHosterUrls"
       },
       "refreshAccounts": {
-        "path": "/accountsV2/refreshAccounts",
-        "method": "POST"
+        "path": "/accountsV2/refreshAccounts"
       },
       "removeAccounts": {
-        "path": "/accountsV2/removeAccounts",
-        "method": "POST"
+        "path": "/accountsV2/removeAccounts"
       },
       "removeBasicAuths": {
-        "path": "/accountsV2/removeBasicAuths",
-        "method": "POST"
+        "path": "/accountsV2/removeBasicAuths"
       },
       "setUserNameAndPassword": {
-        "path": "/accountsV2/setUserNameAndPassword",
-        "method": "POST"
+        "path": "/accountsV2/setUserNameAndPassword"
       },
       "updateBasicAuth": {
-        "path": "/accountsV2/updateBasicAuth",
-        "method": "POST"
+        "path": "/accountsV2/updateBasicAuth"
       }
     },
     "system": {
       "exitJD": {
-        "path": "/system/exitJD",
-        "method": "POST"
+        "path": "/system/exitJD"
       },
       "restartJD": {
-        "path": "/system/restartJD",
-        "method": "POST"
+        "path": "/system/restartJD"
       },
       "hibernateOS": {
-        "path": "/system/hibernateOS",
-        "method": "POST"
+        "path": "/system/hibernateOS"
       },
       "shutdownOS": {
-        "path": "/system/shutdownOS",
-        "method": "POST"
+        "path": "/system/shutdownOS"
       },
       "standbyOS": {
-        "path": "/system/standbyOS",
-        "method": "POST"
+        "path": "/system/standbyOS"
       },
       "getStorageInfos": {
-        "path": "/system/getStorageInfos?path",
-        "method": "POST"
+        "path": "/system/getStorageInfos?path"
       }
     },
     "jd": {
       "getCoreRevision": {
-        "path": "/jd/getCoreRevision",
-        "method": "POST"
+        "path": "/jd/getCoreRevision"
       }
     },
     "update": {
       "restartAndUpdate": {
-        "path": "/update/restartAndUpdate",
-        "method": "POST"
+        "path": "/update/restartAndUpdate"
       },
       "runUpdateCheck": {
-        "path": "/update/runUpdateCheck",
-        "method": "POST"
+        "path": "/update/runUpdateCheck"
       },
       "isUpdateAvailable": {
-        "path": "/update/isUpdateAvailable",
-        "method": "POST"
+        "path": "/update/isUpdateAvailable"
       }
     },
     "config": {
       "list": {
-        "path": "/config/list",
-        "method": "POST"
+        "path": "/config/list"
       },
       "listEnum": {
-        "path": "/config/listEnum",
-        "method": "POST"
+        "path": "/config/listEnum"
       },
       "get": {
-        "path": "/config/get",
-        "method": "POST"
+        "path": "/config/get"
       },
       "getDefault": {
-        "path": "/config/getDefault",
-        "method": "POST"
+        "path": "/config/getDefault"
       },
       "query": {
-        "path": "/config/query",
-        "method": "POST"
+        "path": "/config/query"
       },
       "reset": {
-        "path": "/config/reset",
-        "method": "POST"
+        "path": "/config/reset"
       },
       "set": {
-        "path": "/config/set",
-        "method": "POST"
+        "path": "/config/set"
       }
     },
     "downloadController": {
       "start": {
-        "path": "/downloadcontroller/start",
-        "method": "POST"
+        "path": "/downloadcontroller/start"
       },
       "stop": {
-        "path": "/downloadcontroller/stop",
-        "method": "POST"
+        "path": "/downloadcontroller/stop"
       },
       "pause": {
-        "path": "/downloadcontroller/pause",
-        "method": "POST"
+        "path": "/downloadcontroller/pause"
       },
       "getSpeedInBps": {
-        "path": "/downloadcontroller/getSpeedInBps",
-        "method": "POST"
+        "path": "/downloadcontroller/getSpeedInBps"
       },
       "forceDownload": {
-        "path": "/downloadcontroller/forceDownload",
-        "method": "POST"
+        "path": "/downloadcontroller/forceDownload"
       },
       "getCurrentState": {
-        "path": "/downloadcontroller/getCurrentState",
-        "method": "POST"
+        "path": "/downloadcontroller/getCurrentState"
       }
     },
     "extension": {
       "list": {
-        "path": "/extensions/list",
-        "method": "POST"
+        "path": "/extensions/list"
       },
       "install": {
-        "path": "/extensions/install",
-        "method": "POST"
+        "path": "/extensions/install"
       },
       "isInstalled": {
-        "path": "/extensions/isInstalled",
-        "method": "POST"
+        "path": "/extensions/isInstalled"
       },
       "isEnabled": {
-        "path": "/extensions/isEnabled",
-        "method": "POST"
+        "path": "/extensions/isEnabled"
       },
       "setEnabled": {
-        "path": "/extensions/setEnabled",
-        "method": "POST"
+        "path": "/extensions/setEnabled"
       }
     },
     "dialog": {
       "answer": {
-        "path": "/dialogs/answer",
-        "method": "POST"
+        "path": "/dialogs/answer"
       },
       "get": {
-        "path": "/dialogs/get",
-        "method": "POST"
+        "path": "/dialogs/get"
       },
       "getTypeInfo": {
-        "path": "/dialogs/getTypeInfo",
-        "method": "POST"
+        "path": "/dialogs/getTypeInfo"
       },
       "list": {
-        "path": "/dialogs/list",
-        "method": "POST"
+        "path": "/dialogs/list"
       }
     },
     "linkgrabber": {
       "clearList": {
-        "path": "/linkgrabberv2/clearList",
-        "method": "POST"
+        "path": "/linkgrabberv2/clearList"
       },
       "moveToDownloadlist": {
-        "path": "/linkgrabberv2/moveToDownloadlist",
-        "method": "POST"
+        "path": "/linkgrabberv2/moveToDownloadlist"
       },
       "queryLinks": {
-        "path": "/linkgrabberv2/queryLinks",
-        "method": "POST"
+        "path": "/linkgrabberv2/queryLinks"
       },
       "cleanup": {
-        "path": "/linkgrabberv2/cleanup",
-        "method": "POST"
+        "path": "/linkgrabberv2/cleanup"
       },
       "addContainer": {
-        "path": "/linkgrabberv2/addContainer",
-        "method": "POST"
+        "path": "/linkgrabberv2/addContainer"
       },
       "getDownloadUrls": {
-        "path": "/linkgrabberv2/getDownloadUrls",
-        "method": "POST"
+        "path": "/linkgrabberv2/getDownloadUrls"
       },
       "setPriority": {
-        "path": "/linkgrabberv2/setPriority",
-        "method": "POST"
+        "path": "/linkgrabberv2/setPriority"
       },
       "setEnabled": {
-        "path": "/linkgrabberv2/setEnabled",
-        "method": "POST"
+        "path": "/linkgrabberv2/setEnabled"
       },
       "getVariants": {
-        "path": "/linkgrabberv2/getVariants",
-        "method": "POST"
+        "path": "/linkgrabberv2/getVariants"
       },
       "isCollecting": {
-        "path": "/linkgrabberv2/isCollecting",
-        "method": "POST"
+        "path": "/linkgrabberv2/isCollecting"
       },
       "removeLinks": {
-        "path": "/linkgrabberv2/removeLinks",
-        "method": "POST"
+        "path": "/linkgrabberv2/removeLinks"
       },
       "renamePackage": {
-        "path": "/linkgrabberv2/renamePackage",
-        "method": "POST"
+        "path": "/linkgrabberv2/renamePackage"
       },
       "queryPackages": {
-        "path": "/linkgrabberv2/queryPackages",
-        "method": "POST"
+        "path": "/linkgrabberv2/queryPackages"
       },
       "renameLink": {
-        "path": "/linkgrabberv2/renameLink",
-        "method": "POST"
+        "path": "/linkgrabberv2/renameLink"
       },
       "movetoNewPackage": {
-        "path": "/linkgrabberv2/movetoNewPackage",
-        "method": "POST"
+        "path": "/linkgrabberv2/movetoNewPackage"
       },
       "addLinks": {
-        "path": "/linkgrabberv2/addLinks",
-        "method": "POST"
+        "path": "/linkgrabberv2/addLinks"
       },
       "getPackageCount": {
-        "path": "/linkgrabberv2/getPackageCount",
-        "method": "POST"
+        "path": "/linkgrabberv2/getPackageCount"
       },
       "help": {
-        "path": "/linkgrabberv2/help",
-        "method": "GET"
+        "path": "/linkgrabberv2/help"
       }
     },
     "downloads": {
       "queryLinks": {
-        "path": "/downloadsV2/queryLinks",
-        "method": "POST"
+        "path": "/downloadsV2/queryLinks"
       },
       "queryPackages": {
-        "path": "/downloadsV2/queryPackages",
-        "method": "POST"
+        "path": "/downloadsV2/queryPackages"
       },
       "cleanup": {
-        "path": "/downloadsV2/cleanup",
-        "method": "POST"
+        "path": "/downloadsV2/cleanup"
       },
       "setEnabled": {
-        "path": "/downloadsV2/setEnabled",
-        "method": "POST"
+        "path": "/downloadsV2/setEnabled"
       },
       "forceDownload": {
-        "path": "/downloadsV2/forceDownload",
-        "method": "POST"
+        "path": "/downloadsV2/forceDownload"
       },
       "setDownloadDirectory": {
-        "path": "/downloadsV2/setDownloadDirectory",
-        "method": "POST"
+        "path": "/downloadsV2/setDownloadDirectory"
       },
       "removeLinks": {
-        "path": "/downloadsV2/removeLinks",
-        "method": "POST"
+        "path": "/downloadsV2/removeLinks"
       },
       "resetLinks": {
-        "path": "/downloadsV2/resetLinks",
-        "method": "POST"
+        "path": "/downloadsV2/resetLinks"
       },
       "movetoNewPackage": {
-        "path": "/downloadsV2/movetoNewPackage",
-        "method": "POST"
+        "path": "/downloadsV2/movetoNewPackage"
       }
     },
     "captcha": {
       "list": {
-        "path": "/captcha/list",
-        "method": "POST"
+        "path": "/captcha/list"
       },
       "get": {
-        "path": "/captcha/get",
-        "method": "POST"
+        "path": "/captcha/get"
       },
       "solve": {
-        "path": "/captcha/solve",
-        "method": "POST"
+        "path": "/captcha/solve"
       }
     },
     "reconnect": {
       "doReconnect": {
-        "path": "/reconnect/doReconnect",
-        "method": "POST"
+        "path": "/reconnect/doReconnect"
       }
     },
     "toolbar": {
       "getStatus": {
-        "path": "/toolbar/getStatus",
-        "method": "POST"
+        "path": "/toolbar/getStatus"
       },
       "toggleDownloadSpeedLimit": {
-        "path": "/toolbar/toggleDownloadSpeedLimit",
-        "method": "POST"
+        "path": "/toolbar/toggleDownloadSpeedLimit"
       }
     },
     "core": {
       "connect": {
-        "path": "/my/connect",
-        "method": "GET"
+        "path": "/my/connect"
       },
       "reconnect": {
-        "path": "/my/reconnect",
-        "method": "GET"
+        "path": "/my/reconnect"
       },
       "disconnect": {
-        "path": "/my/disconnect",
-        "method": "GET"
+        "path": "/my/disconnect"
       },
       "listdevices": {
-        "path": "/my/listdevices",
-        "method": "GET"
+        "path": "/my/listdevices"
       },
       "ping": {
-        "path": "/device/ping",
-        "method": "GET"
+        "path": "/device/ping"
       },
       "getDirectConnectionInfos": {
-        "path": "/device/getDirectConnectionInfos",
-        "method": "POST"
+        "path": "/device/getDirectConnectionInfos"
       }
     }
   };
@@ -619,7 +534,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/accountsV2";
     }
     /**
      * Adds a new premium account to JDownloader.
@@ -767,7 +681,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/captcha";
     }
     /**
      * Lists all pending captcha challenges waiting for a solution.
@@ -803,7 +716,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/config";
     }
     /**
      * Lists all configurable settings interfaces.
@@ -892,7 +804,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/dialogs";
     }
     /**
      * Submits an answer to a pending dialog/prompt.
@@ -938,7 +849,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/downloadcontroller";
     }
     /**
      * Starts all pending downloads in JDownloader.
@@ -997,7 +907,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/downloadsV2";
     }
     /**
      * Queries links within the download packages, optionally filtering the returned data fields.
@@ -1141,7 +1050,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/extensions";
     }
     /**
      * Lists all installed and available extensions, optionally filtering the returned data.
@@ -1202,7 +1110,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/linkgrabberv2";
     }
     /**
      * Clears all links and packages from the Linkgrabber list.
@@ -1324,7 +1231,7 @@ var JDApi = (() => {
       "destinationFolder": null,
       "overwritePackagizerRules": false
     }]) {
-      return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2 / addLinks.path, params);
+      return await this.device.action(ENDPOINTS.linkgrabber.addLinks.path, params);
     }
     /**
      * Checks if the Linkgrabber is currently busy collecting or analyzing links.
@@ -1348,7 +1255,7 @@ var JDApi = (() => {
      * @returns {Promise<number>} A promise that resolves to the package count.
      */
     async getPackageCount() {
-      return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2 / getPackageCount.path);
+      return await this.device.action(ENDPOINTS.linkgrabber.getPackageCount.path);
     }
     /**
      * Renames a specific package in the Linkgrabber.
@@ -1411,7 +1318,7 @@ var JDApi = (() => {
      * @returns {Promise<Object>} A promise that resolves to the help documentation object.
      */
     async help() {
-      return await this.device.action(ENDPOINTS.linkgrabber.linkgrabberv2 / help.path, [], "GET");
+      return await this.device.action(ENDPOINTS.linkgrabber.help.path, [], "GET");
     }
     // NOTE: Other methods from the original structure (e.g., getChildrenChanged, getDownFolderHistorySelectBase, moveLinks, setVariant, movePackages, addVariantCopy) are implicitly omitted as they were not implemented in the base JS code.
   };
@@ -1424,7 +1331,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/reconnect";
     }
     /**
      * Forces JDownloader to execute the configured reconnection method.
@@ -1443,7 +1349,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/system";
     }
     /**
      * Stops JDownloader (exits the application).
@@ -1500,7 +1405,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/toolbar";
       this.status = null;
     }
     /**
@@ -1549,7 +1453,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/jd";
     }
     /**
      * Retrieves the current core revision number of the JDownloader client.
@@ -1560,6 +1463,59 @@ var JDApi = (() => {
     }
   };
 
+  // src/protocol.js
+  function adaptParamsForRequest(params, connectionType) {
+    if (params === null)
+      return null;
+    let paramsRequest = [];
+    for (const param of params) {
+      if (param === null || param === void 0) {
+        paramsRequest.push(null);
+      } else if (typeof param === "string") {
+        paramsRequest.push(param);
+      } else if (Array.isArray(param)) {
+        paramsRequest.push(adaptParamsForRequest(param, connectionType));
+      } else if (typeof param === "object" && connectionType === "remoteapi") {
+        paramsRequest.push(param);
+      } else if (typeof param === "object") {
+        paramsRequest.push(JSON.stringify(param));
+      } else if (typeof param === "boolean" || typeof param === "number") {
+        paramsRequest.push(JSON.stringify(param));
+      } else {
+        paramsRequest.push(String(param));
+      }
+    }
+    return paramsRequest;
+  }
+  function buildDirectApiUrl(ip, port) {
+    if (typeof ip !== "string" || ip.trim() === "") {
+      throw new TypeError("Invalid direct connection host");
+    }
+    const portNumber = Number(port);
+    if (!Number.isInteger(portNumber) || portNumber < 1 || portNumber > 65535) {
+      throw new TypeError("Invalid direct connection port");
+    }
+    const host = ip.includes(":") && !ip.startsWith("[") ? `[${ip}]` : ip;
+    let url;
+    try {
+      url = new URL(`http://${host}:${portNumber}`);
+    } catch (e) {
+      throw new TypeError("Invalid direct connection host");
+    }
+    if (url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+      throw new TypeError("Invalid direct connection host");
+    }
+    return url.origin;
+  }
+  function buildRequestBody({ apiVersion, path, params, rid, connectionType }) {
+    return JSON.stringify({
+      apiVer: apiVersion,
+      url: path,
+      params: adaptParamsForRequest(params, connectionType),
+      rid
+    });
+  }
+
   // src/namespaces/update.js
   var Update = class {
     /**
@@ -1568,7 +1524,6 @@ var JDApi = (() => {
      */
     constructor(device) {
       this.device = device;
-      this.url = "/update";
     }
     /**
      * Restarts JDownloader and immediately starts the update process.
@@ -1715,6 +1670,10 @@ var JDApi = (() => {
       this._deviceDisposed = true;
       this._disposeController.abort();
       this.disableDirectConnection();
+      try {
+        this.myJD?._forgetDevice?.(this);
+      } catch (e) {
+      }
     }
     /**
      * Performs an action (API command) on the JDownloader device. This method handles encryption,
@@ -1750,7 +1709,13 @@ var JDApi = (() => {
           const conn = this._directConnectionInfo[i];
           if (Date.now() / 1e3 > conn["cooldown"]) {
             const connection = conn["conn"];
-            const api = "http://" + connection["ip"] + ":" + connection["port"];
+            let api;
+            try {
+              api = buildDirectApiUrl(connection["ip"], connection["port"]);
+            } catch (e) {
+              conn["cooldown"] = Date.now() / 1e3 + 60;
+              continue;
+            }
             let response2 = null;
             try {
               response2 = await this.myJD.requestApi(path, httpAction, params, actionUrl, api);
@@ -1877,46 +1842,45 @@ var JDApi = (() => {
     }
   };
   async function fetchWithTimeout(fetchImpl, url, options = {}, timeoutMs = void 0, signal = void 0) {
-    let effectiveSignal = signal;
+    const signals = [];
+    if (signal)
+      signals.push(signal);
+    let timer = null;
     if (timeoutMs !== void 0 && timeoutMs !== null) {
-      const timeoutSignal = AbortSignal.timeout(timeoutMs);
-      effectiveSignal = signal && typeof AbortSignal.any === "function" ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
-    }
-    const res = await fetchImpl(url, { ...options, signal: effectiveSignal });
-    return { status: res.status, text: await res.text() };
-  }
-
-  // src/protocol.js
-  function adaptParamsForRequest(params, connectionType) {
-    if (params === null)
-      return null;
-    let paramsRequest = [];
-    for (const param of params) {
-      if (param === null || param === void 0) {
-        paramsRequest.push(null);
-      } else if (typeof param === "string") {
-        paramsRequest.push(param);
-      } else if (Array.isArray(param)) {
-        paramsRequest.push(adaptParamsForRequest(param, connectionType));
-      } else if (typeof param === "object" && connectionType === "remoteapi") {
-        paramsRequest.push(param);
-      } else if (typeof param === "object") {
-        paramsRequest.push(JSON.stringify(param));
-      } else if (typeof param === "boolean" || typeof param === "number") {
-        paramsRequest.push(JSON.stringify(param));
+      if (typeof AbortSignal.timeout === "function") {
+        signals.push(AbortSignal.timeout(timeoutMs));
       } else {
-        paramsRequest.push(String(param));
+        const timeoutController = new AbortController();
+        timer = setTimeout(() => timeoutController.abort(new Error("Request timed out")), timeoutMs);
+        timer.unref?.();
+        signals.push(timeoutController.signal);
       }
     }
-    return paramsRequest;
-  }
-  function buildRequestBody({ apiVersion, path, params, rid, connectionType }) {
-    return JSON.stringify({
-      apiVer: apiVersion,
-      url: path,
-      params: adaptParamsForRequest(params, connectionType),
-      rid
-    });
+    let effectiveSignal;
+    if (signals.length === 0) {
+      effectiveSignal = void 0;
+    } else if (signals.length === 1) {
+      effectiveSignal = signals[0];
+    } else if (typeof AbortSignal.any === "function") {
+      effectiveSignal = AbortSignal.any(signals);
+    } else {
+      const combined = new AbortController();
+      for (const source of signals) {
+        if (source.aborted) {
+          combined.abort(source.reason);
+        } else {
+          source.addEventListener("abort", () => combined.abort(source.reason), { once: true });
+        }
+      }
+      effectiveSignal = combined.signal;
+    }
+    try {
+      const res = await fetchImpl(url, { ...options, signal: effectiveSignal });
+      return { status: res.status, text: await res.text() };
+    } finally {
+      if (timer !== null)
+        clearTimeout(timer);
+    }
   }
 
   // src/client.js
@@ -1938,9 +1902,22 @@ var JDApi = (() => {
       this._logger = options.logger ?? null;
       this._onSessionExpired = options.onSessionExpired ?? null;
       this._deviceInstances = /* @__PURE__ */ new Set();
+      this._deviceCache = /* @__PURE__ */ new Map();
       this._disposed = false;
       this._requestId = Date.now();
-      this._baseUrl = options.baseUrl ?? "https://api.jdownloader.org";
+      this._baseUrl = (() => {
+        const raw = options.baseUrl ?? "https://api.jdownloader.org";
+        let parsed;
+        try {
+          parsed = new URL(raw);
+        } catch (e) {
+          throw new TypeError("Invalid baseUrl");
+        }
+        if (parsed.protocol !== "https:") {
+          throw new TypeError("baseUrl must use https");
+        }
+        return parsed.href.replace(/\/+$/, "");
+      })();
       this._apiUrl = this._baseUrl;
       this._appKey = options.appKey ?? "http://git.io/vmcsk";
       this._contentType = "application/aesjson-jd; charset=utf-8";
@@ -2016,25 +1993,30 @@ var JDApi = (() => {
       return await sha256Digest(data, this._cryptoImpl);
     }
     /**
-     * Generates the new server and device encryption tokens after a successful connect or reconnect.
-     * These are based on the session token and the respective base secrets (`_loginSecret` or `_deviceSecret`).
+     * Computes server/device encryption tokens for a session token without mutating state.
+     * @private
+     * @param {string} sessionToken - Session token (hex).
+     * @param {ArrayBuffer|null} previousServerToken - Previous server token, or null for the first token.
+     * @returns {Promise<{serverEncryptionToken: ArrayBuffer, deviceEncryptionToken: ArrayBuffer}>}
+     */
+    async _computeEncryptionTokens(sessionToken, previousServerToken) {
+      const sessionTokenBuffer = hexToBuffer(sessionToken);
+      const oldToken = previousServerToken ?? this._loginSecret;
+      const serverEncryptionToken = await sha256Digest(concatBuffers(oldToken, sessionTokenBuffer), this._cryptoImpl);
+      const deviceEncryptionToken = await sha256Digest(concatBuffers(this._deviceSecret, sessionTokenBuffer), this._cryptoImpl);
+      return { serverEncryptionToken, deviceEncryptionToken };
+    }
+    /**
+     * Replaces the stored encryption tokens using the current session token.
      * @private
      * @returns {Promise<void>}
      */
     async _updateEncryptionTokens() {
       if (this._connectionType === "remoteapi")
         return;
-      let oldToken;
-      if (this._serverEncryptionToken === null) {
-        oldToken = this._loginSecret;
-      } else {
-        oldToken = this._serverEncryptionToken;
-      }
-      const sessionTokenBuffer = hexToBuffer(this._sessionToken);
-      let input = concatBuffers(oldToken, sessionTokenBuffer);
-      this._serverEncryptionToken = await sha256Digest(input, this._cryptoImpl);
-      input = concatBuffers(this._deviceSecret, sessionTokenBuffer);
-      this._deviceEncryptionToken = await sha256Digest(input, this._cryptoImpl);
+      const tokens = await this._computeEncryptionTokens(this._sessionToken, this._serverEncryptionToken);
+      this._serverEncryptionToken = tokens.serverEncryptionToken;
+      this._deviceEncryptionToken = tokens.deviceEncryptionToken;
     }
     /**
      * Generates the HMAC-SHA256 signature required for GET requests to the MyJDownloader cloud API.
@@ -2107,11 +2089,16 @@ var JDApi = (() => {
         ["email", email],
         ["appkey", this._appKey]
       ]);
-      this._connected = true;
-      this.updateRequestId();
+      if (!response || typeof response !== "object") {
+        throw new MYJDConnectionException("No connection established\n");
+      }
+      const tokens = await this._computeEncryptionTokens(response["sessiontoken"], null);
       this._sessionToken = response["sessiontoken"];
       this._regainToken = response["regaintoken"];
-      await this._updateEncryptionTokens();
+      this._serverEncryptionToken = tokens.serverEncryptionToken;
+      this._deviceEncryptionToken = tokens.deviceEncryptionToken;
+      this._connected = true;
+      this.updateRequestId();
       await this.updateDevices();
       return response;
     }
@@ -2136,14 +2123,18 @@ var JDApi = (() => {
     }
     /**
      * Establishes a direct connection to a JDownloader client via its IP and optional port.
-     * This bypasses the MyJDownloader cloud entirely.
+     * This bypasses the MyJDownloader cloud entirely. WARNING: the deprecated
+     * RemoteAPI used here is plaintext HTTP and unauthenticated — only use it
+     * on a trusted local network, never expose it to untrusted networks.
      * @param {string} ip - The IP address of the JDownloader client.
      * @param {number} [port=3128] - The port of the JDownloader client's API.
      * @param {number} [timeout=3000] - The connection timeout in milliseconds.
      * @returns {Promise<Object>} A promise that resolves to the API response object (usually { message: 'pong' }).
+     * @throws {TypeError} On invalid ip/port (before any network activity).
      * @throws {MYJDConnectionException|MYJDApiException}
      */
     async directConnect(ip, port = 3128, timeout = 3e3) {
+      const apiUrl = buildDirectApiUrl(ip, port);
       this.updateRequestId();
       this._loginSecret = null;
       this._deviceSecret = null;
@@ -2157,13 +2148,22 @@ var JDApi = (() => {
         "type": "jd"
       }];
       this._connectionType = "remoteapi";
-      this._apiUrl = "http://" + ip + ":" + port;
+      this._apiUrl = apiUrl;
       this._contentType = "application/json; charset=utf-8";
       this._timeout = timeout;
       this._disposed = false;
       this._connected = true;
-      const respFull = await this.requestApi(ENDPOINTS.core.ping.path, "GET", []);
-      const response = respFull["data"];
+      let response;
+      try {
+        const respFull = await this.requestApi(ENDPOINTS.core.ping.path, "GET", []);
+        if (!respFull || typeof respFull !== "object") {
+          throw new MYJDConnectionException("No connection established\n");
+        }
+        response = respFull["data"];
+      } catch (e) {
+        this._connected = false;
+        throw e;
+      }
       this._connected = !!response;
       this.updateRequestId();
       return response;
@@ -2180,10 +2180,15 @@ var JDApi = (() => {
         ["sessiontoken", this._sessionToken],
         ["regaintoken", this._regainToken]
       ]);
+      if (!response || typeof response !== "object") {
+        throw new MYJDConnectionException("No connection established\n");
+      }
+      const tokens = await this._computeEncryptionTokens(response["sessiontoken"], this._serverEncryptionToken);
       this.updateRequestId();
       this._sessionToken = response["sessiontoken"];
       this._regainToken = response["regaintoken"];
-      await this._updateEncryptionTokens();
+      this._serverEncryptionToken = tokens.serverEncryptionToken;
+      this._deviceEncryptionToken = tokens.deviceEncryptionToken;
       return response;
     }
     /**
@@ -2228,6 +2233,7 @@ var JDApi = (() => {
         device.dispose();
       }
       this._deviceInstances.clear();
+      this._deviceCache.clear();
     }
     /**
      * Fetches the current list of JDownloader devices connected to the account.
@@ -2240,6 +2246,9 @@ var JDApi = (() => {
       const response = await this.requestApi(ENDPOINTS.core.listdevices.path, "GET", [
         ["sessiontoken", this._sessionToken]
       ]);
+      if (!response || typeof response !== "object") {
+        throw new MYJDConnectionException("No connection established\n");
+      }
       this.updateRequestId();
       this._devices = response["list"];
     }
@@ -2257,9 +2266,32 @@ var JDApi = (() => {
      * @returns {JDDevice} The tracked device handle.
      */
     _makeDevice(deviceDict) {
+      const deviceId = deviceDict?.["id"];
+      if (deviceId !== void 0 && deviceId !== null) {
+        const cached = this._deviceCache.get(deviceId);
+        if (cached && !cached._deviceDisposed) {
+          return cached;
+        }
+        this._deviceCache.delete(deviceId);
+      }
       const device = new JDDevice(this, deviceDict);
       this._deviceInstances.add(device);
+      if (deviceId !== void 0 && deviceId !== null) {
+        this._deviceCache.set(deviceId, device);
+      }
       return device;
+    }
+    /**
+     * Forgets a disposed device handle so it can be garbage collected and recreated.
+     * @private
+     * @param {JDDevice} device - The disposed handle.
+     * @returns {void}
+     */
+    _forgetDevice(device) {
+      this._deviceInstances.delete(device);
+      if (device.deviceId !== void 0 && device.deviceId !== null) {
+        this._deviceCache.delete(device.deviceId);
+      }
     }
     /**
      * Retrieves a JDDevice instance, either by name, ID, or the first available device.
@@ -2301,7 +2333,18 @@ var JDApi = (() => {
      * @throws {MYJDApiException} For API-specific errors (e.g., Auth Failed, Bad Parameters).
      */
     async requestApi(path, httpMethod = "GET", params = null, action = null, api = null, requestOptions = {}) {
-      return this._requestQueue.run(() => this._requestApiInternal(path, httpMethod, params, action, api, requestOptions));
+      try {
+        return await this._requestQueue.run(() => this._requestApiInternal(path, httpMethod, params, action, api, requestOptions));
+      } catch (e) {
+        if (this._onSessionExpired && (e instanceof MYJDSessionException || e instanceof MYJDTokenInvalidException)) {
+          try {
+            await this._onSessionExpired(e);
+          } catch (hookError) {
+            this._log("warn", "onSessionExpired hook failed", hookError);
+          }
+        }
+        throw e;
+      }
     }
     async _requestApiInternal(path, httpMethod = "GET", params = null, action = null, api = null, requestOptions = {}) {
       if (!api)
@@ -2411,24 +2454,21 @@ var JDApi = (() => {
 REQUEST_URL: ${api}${path}
 `;
         const apiException = MYJDApiException.getException(errorMsg["src"], errorMsg["type"], msg);
-        if (this._onSessionExpired && (errorMsg["type"] === "SESSION" || errorMsg["type"] === "TOKEN_INVALID")) {
-          try {
-            await this._onSessionExpired(apiException);
-          } catch (hookError) {
-            this._log("warn", "onSessionExpired hook failed", hookError);
-          }
-        }
         throw apiException;
       }
       let response;
-      if (action === null) {
-        if (!this._serverEncryptionToken) {
-          response = await this._decrypt(this._loginSecret, encryptedResponse.text);
+      try {
+        if (action === null) {
+          if (!this._serverEncryptionToken) {
+            response = await this._decrypt(this._loginSecret, encryptedResponse.text);
+          } else {
+            response = await this._decrypt(this._serverEncryptionToken, encryptedResponse.text);
+          }
         } else {
-          response = await this._decrypt(this._serverEncryptionToken, encryptedResponse.text);
+          response = await this._decrypt(this._deviceEncryptionToken, encryptedResponse.text);
         }
-      } else {
-        response = await this._decrypt(this._deviceEncryptionToken, encryptedResponse.text);
+      } catch (e) {
+        throw new MYJDDecodeException(`Failed to decrypt response: ${e.message}`);
       }
       let jsondata;
       try {
@@ -2465,6 +2505,13 @@ REQUEST_URL: ${api}${path}
   };
 
   // src/facade.js
+  function safeLoad(sessionStore) {
+    try {
+      return sessionStore?.load() ?? null;
+    } catch (e) {
+      return null;
+    }
+  }
   function createClient(options = {}) {
     const { sessionStore = null, ...clientOptions } = options;
     const api = new JDApiClient(clientOptions);
@@ -2479,7 +2526,7 @@ REQUEST_URL: ${api}${path}
        */
       async connect(email, password) {
         const response = await api.connectCloud(email, password);
-        sessionStore?.save({ ...sessionStore.load() ?? {}, email });
+        sessionStore?.save({ ...safeLoad(sessionStore) ?? {}, email });
         return response;
       },
       /**
@@ -2497,8 +2544,30 @@ REQUEST_URL: ${api}${path}
        * @returns {Object} Device handle.
        */
       getDevice(deviceName = void 0, deviceId = void 0) {
-        const remembered = sessionStore?.load();
-        const device = api.getDevice(deviceName ?? null, deviceId ?? remembered?.deviceId ?? null);
+        const remembered = safeLoad(sessionStore);
+        let device;
+        if (deviceName !== void 0 || deviceId !== void 0) {
+          device = api.getDevice(deviceName ?? null, deviceId ?? null);
+        } else {
+          const candidates = [];
+          if (remembered?.deviceId)
+            candidates.push([null, remembered.deviceId]);
+          if (remembered?.deviceName)
+            candidates.push([remembered.deviceName, null]);
+          candidates.push([null, null]);
+          for (const [name, id] of candidates) {
+            try {
+              device = api.getDevice(name, id);
+              break;
+            } catch (e) {
+              if (!(e instanceof MYJDDeviceNotFoundException))
+                throw e;
+            }
+          }
+          if (!device) {
+            throw new MYJDDeviceNotFoundException("Device not found\n");
+          }
+        }
         if (sessionStore) {
           sessionStore.save({ ...remembered ?? {}, deviceId: device.deviceId, deviceName: device.name });
         }
@@ -2552,4 +2621,4 @@ REQUEST_URL: ${api}${path}
   }
   return __toCommonJS(browser_exports);
 })();
-//# sourceMappingURL=jdapi.js.map
+//# sourceMappingURL=jdapi.global.js.map

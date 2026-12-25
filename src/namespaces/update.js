@@ -12,8 +12,6 @@ export class Update {
     constructor(device) {
         /** @type {JDDevice} */
         this.device = device;
-        /** @type {string} */
-        this.url = '/update';
     }
 
     /**

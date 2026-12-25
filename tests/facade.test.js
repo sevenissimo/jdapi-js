@@ -35,8 +35,32 @@ test('createClient connects, remembers the selected device, and disposes', async
     assert.equal(client.api.isConnected(), false);
 });
 
+test('explicit device selection wins over remembered id, stale remembered id falls back to first device', async () => {
+    const fake = createFakeServer({
+        devices: [
+            { name: 'Fake', id: 'dev1', type: 'jd' },
+            { name: 'Second', id: 'dev2', type: 'jd' }
+        ]
+    });
+    const storage = memoryStorage();
+    const store = createSessionStore(storage);
+    store.save({ email: fake.email, deviceId: 'dev1', deviceName: 'Fake' });
+    const client = createClient({ fetch: fake.fetch, sessionStore: store });
+    await client.connect(fake.email, fake.password);
+
+    assert.equal(client.getDevice('Second').deviceId, 'dev2');
+
+    store.save({ email: fake.email, deviceId: 'stale-id', deviceName: 'Gone' });
+    assert.equal(client.getDevice('Second').deviceId, 'dev2');
+    store.save({ email: fake.email, deviceId: 'stale-id', deviceName: 'Gone' });
+    const fallback = client.getDevice();
+    assert.equal(fallback.deviceId, 'dev1');
+    assert.equal(store.load().deviceId, 'dev1');
+    await client.dispose();
+});
+
 test('global bundle exposes the JDApi namespace with all exports', () => {
-    const code = fs.readFileSync(new URL('../dist/jdapi.js', import.meta.url), 'utf8');
+    const code = fs.readFileSync(new URL('../dist/jdapi.global.js', import.meta.url), 'utf8');
     const sandbox = { TextEncoder, TextDecoder, console };
     vm.runInNewContext(code, sandbox);
     assert.equal(typeof sandbox.JDApi.JDApiClient, 'function');

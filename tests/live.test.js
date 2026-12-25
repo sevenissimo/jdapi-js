@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { JDApiClient } from '../src/index.js';
+import { JDApiClient, MYJDDecodeException } from '../src/index.js';
 
 // Live tests run only on demand against a playground JDownloader instance:
 //   JD_LIVE=1 JD_CREDS_FILE=/path/to/MyJDownloaderSettings.json npm run test:live
@@ -40,6 +40,40 @@ test('live playground end-to-end', { skip: !enabled }, async () => {
 
         const entries = await device.config.list();
         assert.ok(Array.isArray(entries) && entries.length > 0, 'config entries');
+
+        const packageCount = await device.linkgrabber.getPackageCount();
+        assert.equal(typeof packageCount, 'number', 'linkgrabber package count');
+
+        // The cloud answers /help with an HTML documentation page, not JSON:
+        // accept either a usable result or a clean decode exception (never ReferenceError).
+        try {
+            await device.linkgrabber.help();
+        } catch (e) {
+            assert.ok(e instanceof MYJDDecodeException, `help failed with ${e.constructor.name}`);
+        }
+
+        await device.linkgrabber.addLinks([{
+            autostart: false,
+            links: 'https://example.com/jdapi-plan-probe.zip',
+            packageName: 'jdapi-plan-probe',
+            extractPassword: null,
+            priority: 'DEFAULT',
+            downloadPassword: null,
+            destinationFolder: null,
+            overwritePackagizerRules: true
+        }]);
+        try {
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+            const packages = await device.linkgrabber.queryPackages();
+            const mine = packages.filter((p) => p.name && p.name.includes('jdapi-plan-probe'));
+            assert.ok(mine.length > 0, 'probe package added to linkgrabber');
+        } finally {
+            const packages = await device.linkgrabber.queryPackages();
+            const mine = packages.filter((p) => p.name && p.name.includes('jdapi-plan-probe'));
+            if (mine.length > 0) {
+                await device.linkgrabber.removeLinks([], mine.map((p) => p.uuid));
+            }
+        }
 
         const authId = await device.accounts.addBasicAuth('HTTP', 'example.com', 'jdtestuser', 'jdtestpass');
         try {

@@ -12,8 +12,6 @@ export class Captcha {
     constructor(device) {
         /** @type {JDDevice} */
         this.device = device;
-        /** @type {string} */
-        this.url = "/captcha";
     }
 
     /**
