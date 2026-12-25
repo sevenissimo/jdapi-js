@@ -1,12 +1,6 @@
 /**
- * Browser entry point: re-exports the public API and exposes it globally
- * for classic script tags (window.JDapi namespace and window.MyJDApi).
+ * Browser entry point: re-exports the public API.
+ * The classic-script global bundle is produced by the build with
+ * esbuild --global-name=JDapi, exposing window.JDapi with all exports.
  */
-import * as JDapi from './index.js';
-
 export * from './index.js';
-
-if (typeof window !== 'undefined') {
-    window.JDapi = JDapi;
-    window.MyJDApi = JDapi.MyJDApi;
-}
