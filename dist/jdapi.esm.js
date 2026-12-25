@@ -136,50 +136,7 @@ var EXCEPTION_CLASSES = {
   [EXCEPTION_UNKNOWN]: MYJDUnknownException
 };
 
-// src/index.js
-var ENC = new TextEncoder();
-var DEC = new TextDecoder();
-function bufferToHex(buffer) {
-  return [...new Uint8Array(buffer)].map((x) => x.toString(16).padStart(2, "0")).join("");
-}
-function hexToBuffer(hex) {
-  if (typeof hex !== "string" || !/^(?:[0-9a-fA-F]{2})*$/.test(hex)) {
-    throw new MYJDDecodeException("Invalid hexadecimal string");
-  }
-  const bytes = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < bytes.length; i++) {
-    bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
-  }
-  return bytes.buffer;
-}
-function base64ToBuffer(base64) {
-  const binString = atob(base64);
-  const bytes = new Uint8Array(binString.length);
-  for (let i = 0; i < binString.length; i++) {
-    bytes[i] = binString.charCodeAt(i);
-  }
-  return bytes.buffer;
-}
-function bufferToBase64(buffer) {
-  let binary = "";
-  const bytes = new Uint8Array(buffer);
-  const chunkSize = 32768;
-  for (let i = 0; i < bytes.byteLength; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-  }
-  return btoa(binary);
-}
-function concatBuffers(...buffers) {
-  const totalLen = buffers.reduce((acc, b) => acc + (b.byteLength || b.length), 0);
-  const tmp = new Uint8Array(totalLen);
-  let offset = 0;
-  for (const b of buffers) {
-    const u8 = b instanceof Uint8Array ? b : new Uint8Array(b);
-    tmp.set(u8, offset);
-    offset += u8.length;
-  }
-  return tmp;
-}
+// src/namespaces/accounts.js
 var Accounts = class {
   /**
    * @constructor
@@ -326,117 +283,44 @@ var Accounts = class {
     return await this.device.action(this.url + "/updateBasicAuth", [basicAuth]);
   }
 };
-var System = class {
+
+// src/namespaces/captcha.js
+var Captcha = class {
   /**
    * @constructor
    * @param {JDDevice} device - The JDDevice instance this controller is bound to.
    */
   constructor(device) {
     this.device = device;
-    this.url = "/system";
+    this.url = "/captcha";
   }
   /**
-   * Stops JDownloader (exits the application).
-   * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
+   * Lists all pending captcha challenges waiting for a solution.
+   * @returns {Promise<Object[]>} A promise that resolves to an array of captcha objects.
    */
-  async exitJD() {
-    return await this.device.action(this.url + "/exitJD");
+  async list() {
+    return await this.device.action(this.url + "/list", []);
   }
   /**
-   * Restarts the JDownloader application.
-   * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
+   * Retrieves detailed information, including the image (Base64 encoded), for a specific captcha challenge.
+   * @param {number} captchaId - The ID of the captcha challenge.
+   * @returns {Promise<Object>} A promise that resolves to the detailed captcha object.
    */
-  async restartJD() {
-    return await this.device.action(this.url + "/restartJD");
+  async get(captchaId) {
+    return await this.device.action(this.url + "/get", [captchaId]);
   }
   /**
-   * Commands the underlying operating system to hibernate (suspend to disk).
-   * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
+   * Submits a solution for a specific captcha challenge.
+   * @param {number} captchaId - The ID of the captcha challenge.
+   * @param {string} solution - The text solution for the captcha.
+   * @returns {Promise<boolean>} A promise that resolves to true upon successful submission.
    */
-  async hibernateOS() {
-    return await this.device.action(this.url + "/hibernateOS");
-  }
-  /**
-   * Commands the underlying operating system to shutdown.
-   * @param {boolean} force - If true, forces the shutdown, bypassing confirmation dialogues.
-   * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
-   */
-  async shutdownOS(force) {
-    const params = [force];
-    return await this.device.action(this.url + "/shutdownOS", params);
-  }
-  /**
-   * Commands the underlying operating system to standby (suspend to RAM).
-   * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
-   */
-  async standbyOS() {
-    return await this.device.action(this.url + "/standbyOS");
-  }
-  /**
-   * Retrieves storage information about the file system where JDownloader is running,
-   * including free and total space.
-   * @returns {Promise<Object>} A promise that resolves to an object containing storage details.
-   */
-  async getStorageInfo() {
-    return await this.device.action(this.url + "/getStorageInfos?path");
+  async solve(captchaId, solution) {
+    return await this.device.action(this.url + "/solve", [captchaId, solution]);
   }
 };
-var JD = class {
-  /**
-   * @constructor
-   * @param {JDDevice} device - The JDDevice instance this controller is bound to.
-   */
-  constructor(device) {
-    this.device = device;
-    this.url = "/jd";
-  }
-  /**
-   * Retrieves the current core revision number of the JDownloader client.
-   * @returns {Promise<number>} A promise that resolves to the core revision number.
-   */
-  async getCoreRevision() {
-    return await this.device.action(this.url + "/getCoreRevision");
-  }
-};
-var Update = class {
-  /**
-   * @constructor
-   * @param {JDDevice} device - The JDDevice instance this controller is bound to.
-   */
-  constructor(device) {
-    this.device = device;
-    this.url = "/update";
-  }
-  /**
-   * Restarts JDownloader and immediately starts the update process.
-   * @returns {Promise<boolean>} A promise that resolves to true if the update was initiated.
-   */
-  async restartAndUpdate() {
-    return await this.device.action(this.url + "/restartAndUpdate");
-  }
-  /**
-   * Forces JDownloader to run a check for new updates.
-   * @returns {Promise<boolean>} A promise that resolves after the check is started.
-   */
-  async runUpdateCheck() {
-    return await this.device.action(this.url + "/runUpdateCheck");
-  }
-  /**
-   * Checks if updates are currently available after a check has been performed.
-   * @returns {Promise<boolean>} A promise that resolves to true if updates are available.
-   */
-  async isUpdateAvailable() {
-    return await this.device.action(this.url + "/isUpdateAvailable");
-  }
-  /**
-   * Runs an update check and then returns whether an update is available.
-   * @returns {Promise<boolean>} A promise that resolves to true if updates are available.
-   */
-  async updateAvailable() {
-    await this.runUpdateCheck();
-    return await this.isUpdateAvailable();
-  }
-};
+
+// src/namespaces/config.js
 var Config = class {
   /**
    * @constructor
@@ -524,6 +408,54 @@ var Config = class {
     return await this.device.action(this.url + "/set", params);
   }
 };
+
+// src/namespaces/dialog.js
+var Dialog = class {
+  /**
+   * @constructor
+   * @param {JDDevice} device - The JDDevice instance this controller is bound to.
+   */
+  constructor(device) {
+    this.device = device;
+    this.url = "/dialogs";
+  }
+  /**
+   * Submits an answer to a pending dialog/prompt.
+   * @param {number} id - The ID of the dialog to answer.
+   * @param {Object} data - The answer data object specific to the dialog type.
+   * @returns {Promise<boolean>} A promise that resolves to true if the answer was submitted.
+   */
+  async answer(id, data) {
+    return await this.device.action(this.url + "/answer", [id, data]);
+  }
+  /**
+   * Retrieves detailed information about a specific dialog, optionally including the icon and properties.
+   * @param {number} id - The ID of the dialog.
+   * @param {boolean} [icon=true] - Whether to retrieve icon data.
+   * @param {boolean} [properties=true] - Whether to retrieve properties data.
+   * @returns {Promise<Object>} A promise that resolves to the detailed dialog object.
+   */
+  async get(id, icon = true, properties = true) {
+    return await this.device.action(this.url + "/get", [id, icon, properties]);
+  }
+  /**
+   * Retrieves static information about a specific dialog type.
+   * @param {string} dialogType - The type identifier of the dialog.
+   * @returns {Promise<Object>} A promise that resolves to the type information object.
+   */
+  async getTypeInfo(dialogType) {
+    return await this.device.action(this.url + "/getTypeInfo", [dialogType]);
+  }
+  /**
+   * Lists all currently active dialogs waiting for user input.
+   * @returns {Promise<Object[]>} A promise that resolves to an array of active dialog objects.
+   */
+  async list() {
+    return await this.device.action(this.url + "/list");
+  }
+};
+
+// src/namespaces/downloadController.js
 var DownloadController = class {
   /**
    * @constructor
@@ -581,6 +513,152 @@ var DownloadController = class {
     return await this.device.action(this.url + "/getCurrentState");
   }
 };
+
+// src/namespaces/downloads.js
+var Downloads = class {
+  /**
+   * @constructor
+   * @param {JDDevice} device - The JDDevice instance this controller is bound to.
+   */
+  constructor(device) {
+    this.device = device;
+    this.url = "/downloadsV2";
+  }
+  /**
+   * Queries links within the download packages, optionally filtering the returned data fields.
+   * @param {Object[]} [params] - An array of query objects defining what data fields to retrieve.
+   * @returns {Promise<Object[]>} A promise that resolves to an array of link objects in the download queue.
+   */
+  async queryLinks(params = [{
+    "addedDate": true,
+    "bytesLoaded": true,
+    "bytesTotal": true,
+    "comment": true,
+    "enabled": true,
+    "eta": true,
+    "extractionStatus": true,
+    "finished": true,
+    "finishedDate": true,
+    "host": true,
+    "jobUUIDs": [],
+    "maxResults": -1,
+    "packageUUIDs": [],
+    "password": true,
+    "priority": true,
+    "running": true,
+    "skipped": true,
+    "speed": true,
+    "startAt": 0,
+    "status": true,
+    "url": true
+  }]) {
+    return await this.device.action(this.url + "/queryLinks", params);
+  }
+  /**
+   * Queries packages in the download list, optionally filtering the returned data fields.
+   * @param {Object[]} [params] - An array of query objects defining what data fields to retrieve.
+   * @returns {Promise<Object[]>} A promise that resolves to an array of package objects in the download queue.
+   */
+  async queryPackages(params = [{
+    "bytesLoaded": true,
+    "bytesTotal": true,
+    "childCount": true,
+    "comment": true,
+    "enabled": true,
+    "eta": true,
+    "finished": true,
+    "hosts": true,
+    "maxResults": -1,
+    "packageUUIDs": [],
+    "priority": true,
+    "running": true,
+    "saveTo": true,
+    "speed": true,
+    "startAt": 0,
+    "status": true
+  }]) {
+    return await this.device.action(this.url + "/queryPackages", params);
+  }
+  /**
+   * Cleans up the Download list based on defined criteria (e.g., removing completed, failed, or offline links).
+   * @param {string} action - The cleanup action to perform.
+   * @param {string} mode - The cleanup mode.
+   * @param {string} selectionType - Defines if cleanup applies to links, packages, or both.
+   * @param {number[]} [linkIds] - Optional array of specific link UUIDs to target.
+   * @param {number[]} [packageIds] - Optional array of specific package UUIDs to target.
+   * @returns {Promise<boolean>} A promise that resolves to true upon success.
+   */
+  async cleanup(action, mode, selectionType, linkIds = [], packageIds = []) {
+    let params = [linkIds, packageIds];
+    params = params.concat([action, mode, selectionType]);
+    return await this.device.action(this.url + "/cleanup", params);
+  }
+  /**
+   * Enables or disables specified links or packages in the download list.
+   * @param {boolean} enable - True to enable, false to disable.
+   * @param {number[]} linkIds - Array of link UUIDs (as numbers).
+   * @param {number[]} packageIds - Array of package UUIDs (as numbers).
+   * @returns {Promise<boolean>} A promise that resolves to true upon success.
+   */
+  async setEnabled(enable, linkIds, packageIds) {
+    const params = [enable, linkIds, packageIds];
+    return await this.device.action(this.url + "/setEnabled", params);
+  }
+  /**
+   * Forces the download of specific links or packages, interrupting the current queue order.
+   * @param {number[]} [linkIds] - Array of link UUIDs (as numbers) to force download.
+   * @param {number[]} [packageIds] - Array of package UUIDs (as numbers) to force download.
+   * @returns {Promise<boolean>} A promise that resolves to true upon success.
+   */
+  async forceDownload(linkIds = [], packageIds = []) {
+    const params = [linkIds, packageIds];
+    return await this.device.action(this.url + "/forceDownload", params);
+  }
+  /**
+   * Sets the download directory for specified packages.
+   * @param {string} directory - The new absolute download path.
+   * @param {number[]} [packageIds] - Array of package UUIDs (as numbers) to update.
+   * @returns {Promise<boolean>} A promise that resolves to true upon success.
+   */
+  async setDlLocation(directory, packageIds = []) {
+    const params = [directory, packageIds];
+    return await this.device.action(this.url + "/setDownloadDirectory", params);
+  }
+  /**
+   * Removes specified links or packages from the download list (moving them to the trash).
+   * @param {number[]} [linkIds] - Array of link UUIDs (as numbers) to remove.
+   * @param {number[]} [packageIds] - Array of package UUIDs (as numbers) to remove.
+   * @returns {Promise<boolean>} A promise that resolves to true upon success.
+   */
+  async removeLinks(linkIds = [], packageIds = []) {
+    const params = [linkIds, packageIds];
+    return await this.device.action(this.url + "/removeLinks", params);
+  }
+  /**
+   * Resets the download status of specified links/packages, allowing them to be downloaded again.
+   * @param {number[]} linkIds - Array of link UUIDs (as numbers) to reset.
+   * @param {number[]} packageIds - Array of package UUIDs (as numbers) to reset.
+   * @returns {Promise<boolean>} A promise that resolves to true upon success.
+   */
+  async resetLinks(linkIds, packageIds) {
+    const params = [linkIds, packageIds];
+    return await this.device.action(this.url + "/resetLinks", params);
+  }
+  /**
+   * Moves specified links into a brand new package within the download list.
+   * @param {number[]} linkIds - Array of link UUIDs (as numbers) to move.
+   * @param {number[]} packageIds - Array of package UUIDs (as numbers) to move.
+   * @param {string} newPkgName - The name of the new package.
+   * @param {string} downloadPath - The download path for the new package.
+   * @returns {Promise<boolean>} A promise that resolves to true upon success.
+   */
+  async moveToNewPackage(linkIds, packageIds, newPkgName, downloadPath) {
+    const params = [linkIds, packageIds, newPkgName, downloadPath];
+    return await this.device.action(this.url + "/movetoNewPackage", params);
+  }
+};
+
+// src/namespaces/extension.js
 var Extension = class {
   /**
    * @constructor
@@ -640,50 +718,8 @@ var Extension = class {
     return await this.device.action(this.url + "/setEnabled", [id, enabled]);
   }
 };
-var Dialog = class {
-  /**
-   * @constructor
-   * @param {JDDevice} device - The JDDevice instance this controller is bound to.
-   */
-  constructor(device) {
-    this.device = device;
-    this.url = "/dialogs";
-  }
-  /**
-   * Submits an answer to a pending dialog/prompt.
-   * @param {number} id - The ID of the dialog to answer.
-   * @param {Object} data - The answer data object specific to the dialog type.
-   * @returns {Promise<boolean>} A promise that resolves to true if the answer was submitted.
-   */
-  async answer(id, data) {
-    return await this.device.action(this.url + "/answer", [id, data]);
-  }
-  /**
-   * Retrieves detailed information about a specific dialog, optionally including the icon and properties.
-   * @param {number} id - The ID of the dialog.
-   * @param {boolean} [icon=true] - Whether to retrieve icon data.
-   * @param {boolean} [properties=true] - Whether to retrieve properties data.
-   * @returns {Promise<Object>} A promise that resolves to the detailed dialog object.
-   */
-  async get(id, icon = true, properties = true) {
-    return await this.device.action(this.url + "/get", [id, icon, properties]);
-  }
-  /**
-   * Retrieves static information about a specific dialog type.
-   * @param {string} dialogType - The type identifier of the dialog.
-   * @returns {Promise<Object>} A promise that resolves to the type information object.
-   */
-  async getTypeInfo(dialogType) {
-    return await this.device.action(this.url + "/getTypeInfo", [dialogType]);
-  }
-  /**
-   * Lists all currently active dialogs waiting for user input.
-   * @returns {Promise<Object[]>} A promise that resolves to an array of active dialog objects.
-   */
-  async list() {
-    return await this.device.action(this.url + "/list");
-  }
-};
+
+// src/namespaces/linkgrabber.js
 var Linkgrabber = class {
   /**
    * @constructor
@@ -904,182 +940,8 @@ var Linkgrabber = class {
   }
   // NOTE: Other methods from the original structure (e.g., getChildrenChanged, getDownFolderHistorySelectBase, moveLinks, setVariant, movePackages, addVariantCopy) are implicitly omitted as they were not implemented in the base JS code.
 };
-var Downloads = class {
-  /**
-   * @constructor
-   * @param {JDDevice} device - The JDDevice instance this controller is bound to.
-   */
-  constructor(device) {
-    this.device = device;
-    this.url = "/downloadsV2";
-  }
-  /**
-   * Queries links within the download packages, optionally filtering the returned data fields.
-   * @param {Object[]} [params] - An array of query objects defining what data fields to retrieve.
-   * @returns {Promise<Object[]>} A promise that resolves to an array of link objects in the download queue.
-   */
-  async queryLinks(params = [{
-    "addedDate": true,
-    "bytesLoaded": true,
-    "bytesTotal": true,
-    "comment": true,
-    "enabled": true,
-    "eta": true,
-    "extractionStatus": true,
-    "finished": true,
-    "finishedDate": true,
-    "host": true,
-    "jobUUIDs": [],
-    "maxResults": -1,
-    "packageUUIDs": [],
-    "password": true,
-    "priority": true,
-    "running": true,
-    "skipped": true,
-    "speed": true,
-    "startAt": 0,
-    "status": true,
-    "url": true
-  }]) {
-    return await this.device.action(this.url + "/queryLinks", params);
-  }
-  /**
-   * Queries packages in the download list, optionally filtering the returned data fields.
-   * @param {Object[]} [params] - An array of query objects defining what data fields to retrieve.
-   * @returns {Promise<Object[]>} A promise that resolves to an array of package objects in the download queue.
-   */
-  async queryPackages(params = [{
-    "bytesLoaded": true,
-    "bytesTotal": true,
-    "childCount": true,
-    "comment": true,
-    "enabled": true,
-    "eta": true,
-    "finished": true,
-    "hosts": true,
-    "maxResults": -1,
-    "packageUUIDs": [],
-    "priority": true,
-    "running": true,
-    "saveTo": true,
-    "speed": true,
-    "startAt": 0,
-    "status": true
-  }]) {
-    return await this.device.action(this.url + "/queryPackages", params);
-  }
-  /**
-   * Cleans up the Download list based on defined criteria (e.g., removing completed, failed, or offline links).
-   * @param {string} action - The cleanup action to perform.
-   * @param {string} mode - The cleanup mode.
-   * @param {string} selectionType - Defines if cleanup applies to links, packages, or both.
-   * @param {number[]} [linkIds] - Optional array of specific link UUIDs to target.
-   * @param {number[]} [packageIds] - Optional array of specific package UUIDs to target.
-   * @returns {Promise<boolean>} A promise that resolves to true upon success.
-   */
-  async cleanup(action, mode, selectionType, linkIds = [], packageIds = []) {
-    let params = [linkIds, packageIds];
-    params = params.concat([action, mode, selectionType]);
-    return await this.device.action(this.url + "/cleanup", params);
-  }
-  /**
-   * Enables or disables specified links or packages in the download list.
-   * @param {boolean} enable - True to enable, false to disable.
-   * @param {number[]} linkIds - Array of link UUIDs (as numbers).
-   * @param {number[]} packageIds - Array of package UUIDs (as numbers).
-   * @returns {Promise<boolean>} A promise that resolves to true upon success.
-   */
-  async setEnabled(enable, linkIds, packageIds) {
-    const params = [enable, linkIds, packageIds];
-    return await this.device.action(this.url + "/setEnabled", params);
-  }
-  /**
-   * Forces the download of specific links or packages, interrupting the current queue order.
-   * @param {number[]} [linkIds] - Array of link UUIDs (as numbers) to force download.
-   * @param {number[]} [packageIds] - Array of package UUIDs (as numbers) to force download.
-   * @returns {Promise<boolean>} A promise that resolves to true upon success.
-   */
-  async forceDownload(linkIds = [], packageIds = []) {
-    const params = [linkIds, packageIds];
-    return await this.device.action(this.url + "/forceDownload", params);
-  }
-  /**
-   * Sets the download directory for specified packages.
-   * @param {string} directory - The new absolute download path.
-   * @param {number[]} [packageIds] - Array of package UUIDs (as numbers) to update.
-   * @returns {Promise<boolean>} A promise that resolves to true upon success.
-   */
-  async setDlLocation(directory, packageIds = []) {
-    const params = [directory, packageIds];
-    return await this.device.action(this.url + "/setDownloadDirectory", params);
-  }
-  /**
-   * Removes specified links or packages from the download list (moving them to the trash).
-   * @param {number[]} [linkIds] - Array of link UUIDs (as numbers) to remove.
-   * @param {number[]} [packageIds] - Array of package UUIDs (as numbers) to remove.
-   * @returns {Promise<boolean>} A promise that resolves to true upon success.
-   */
-  async removeLinks(linkIds = [], packageIds = []) {
-    const params = [linkIds, packageIds];
-    return await this.device.action(this.url + "/removeLinks", params);
-  }
-  /**
-   * Resets the download status of specified links/packages, allowing them to be downloaded again.
-   * @param {number[]} linkIds - Array of link UUIDs (as numbers) to reset.
-   * @param {number[]} packageIds - Array of package UUIDs (as numbers) to reset.
-   * @returns {Promise<boolean>} A promise that resolves to true upon success.
-   */
-  async resetLinks(linkIds, packageIds) {
-    const params = [linkIds, packageIds];
-    return await this.device.action(this.url + "/resetLinks", params);
-  }
-  /**
-   * Moves specified links into a brand new package within the download list.
-   * @param {number[]} linkIds - Array of link UUIDs (as numbers) to move.
-   * @param {number[]} packageIds - Array of package UUIDs (as numbers) to move.
-   * @param {string} newPkgName - The name of the new package.
-   * @param {string} downloadPath - The download path for the new package.
-   * @returns {Promise<boolean>} A promise that resolves to true upon success.
-   */
-  async moveToNewPackage(linkIds, packageIds, newPkgName, downloadPath) {
-    const params = [linkIds, packageIds, newPkgName, downloadPath];
-    return await this.device.action(this.url + "/movetoNewPackage", params);
-  }
-};
-var Captcha = class {
-  /**
-   * @constructor
-   * @param {JDDevice} device - The JDDevice instance this controller is bound to.
-   */
-  constructor(device) {
-    this.device = device;
-    this.url = "/captcha";
-  }
-  /**
-   * Lists all pending captcha challenges waiting for a solution.
-   * @returns {Promise<Object[]>} A promise that resolves to an array of captcha objects.
-   */
-  async list() {
-    return await this.device.action(this.url + "/list", []);
-  }
-  /**
-   * Retrieves detailed information, including the image (Base64 encoded), for a specific captcha challenge.
-   * @param {number} captchaId - The ID of the captcha challenge.
-   * @returns {Promise<Object>} A promise that resolves to the detailed captcha object.
-   */
-  async get(captchaId) {
-    return await this.device.action(this.url + "/get", [captchaId]);
-  }
-  /**
-   * Submits a solution for a specific captcha challenge.
-   * @param {number} captchaId - The ID of the captcha challenge.
-   * @param {string} solution - The text solution for the captcha.
-   * @returns {Promise<boolean>} A promise that resolves to true upon successful submission.
-   */
-  async solve(captchaId, solution) {
-    return await this.device.action(this.url + "/solve", [captchaId, solution]);
-  }
-};
+
+// src/namespaces/reconnect.js
 var Reconnect = class {
   /**
    * @constructor
@@ -1097,6 +959,65 @@ var Reconnect = class {
     return await this.device.action(this.url + "/doReconnect");
   }
 };
+
+// src/namespaces/system.js
+var System = class {
+  /**
+   * @constructor
+   * @param {JDDevice} device - The JDDevice instance this controller is bound to.
+   */
+  constructor(device) {
+    this.device = device;
+    this.url = "/system";
+  }
+  /**
+   * Stops JDownloader (exits the application).
+   * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
+   */
+  async exitJD() {
+    return await this.device.action(this.url + "/exitJD");
+  }
+  /**
+   * Restarts the JDownloader application.
+   * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
+   */
+  async restartJD() {
+    return await this.device.action(this.url + "/restartJD");
+  }
+  /**
+   * Commands the underlying operating system to hibernate (suspend to disk).
+   * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
+   */
+  async hibernateOS() {
+    return await this.device.action(this.url + "/hibernateOS");
+  }
+  /**
+   * Commands the underlying operating system to shutdown.
+   * @param {boolean} force - If true, forces the shutdown, bypassing confirmation dialogues.
+   * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
+   */
+  async shutdownOS(force) {
+    const params = [force];
+    return await this.device.action(this.url + "/shutdownOS", params);
+  }
+  /**
+   * Commands the underlying operating system to standby (suspend to RAM).
+   * @returns {Promise<boolean>} A promise that resolves to true if the operation was initiated successfully.
+   */
+  async standbyOS() {
+    return await this.device.action(this.url + "/standbyOS");
+  }
+  /**
+   * Retrieves storage information about the file system where JDownloader is running,
+   * including free and total space.
+   * @returns {Promise<Object>} A promise that resolves to an object containing storage details.
+   */
+  async getStorageInfo() {
+    return await this.device.action(this.url + "/getStorageInfos?path");
+  }
+};
+
+// src/namespaces/toolbar.js
 var Toolbar = class {
   /**
    * @constructor
@@ -1144,6 +1065,68 @@ var Toolbar = class {
     }
   }
 };
+
+// src/namespaces/jd.js
+var JD = class {
+  /**
+   * @constructor
+   * @param {JDDevice} device - The JDDevice instance this controller is bound to.
+   */
+  constructor(device) {
+    this.device = device;
+    this.url = "/jd";
+  }
+  /**
+   * Retrieves the current core revision number of the JDownloader client.
+   * @returns {Promise<number>} A promise that resolves to the core revision number.
+   */
+  async getCoreRevision() {
+    return await this.device.action(this.url + "/getCoreRevision");
+  }
+};
+
+// src/namespaces/update.js
+var Update = class {
+  /**
+   * @constructor
+   * @param {JDDevice} device - The JDDevice instance this controller is bound to.
+   */
+  constructor(device) {
+    this.device = device;
+    this.url = "/update";
+  }
+  /**
+   * Restarts JDownloader and immediately starts the update process.
+   * @returns {Promise<boolean>} A promise that resolves to true if the update was initiated.
+   */
+  async restartAndUpdate() {
+    return await this.device.action(this.url + "/restartAndUpdate");
+  }
+  /**
+   * Forces JDownloader to run a check for new updates.
+   * @returns {Promise<boolean>} A promise that resolves after the check is started.
+   */
+  async runUpdateCheck() {
+    return await this.device.action(this.url + "/runUpdateCheck");
+  }
+  /**
+   * Checks if updates are currently available after a check has been performed.
+   * @returns {Promise<boolean>} A promise that resolves to true if updates are available.
+   */
+  async isUpdateAvailable() {
+    return await this.device.action(this.url + "/isUpdateAvailable");
+  }
+  /**
+   * Runs an update check and then returns whether an update is available.
+   * @returns {Promise<boolean>} A promise that resolves to true if updates are available.
+   */
+  async updateAvailable() {
+    await this.runUpdateCheck();
+    return await this.isUpdateAvailable();
+  }
+};
+
+// src/device.js
 var JDDevice = class {
   /**
    * @constructor
@@ -1310,6 +1293,138 @@ var JDDevice = class {
     return "/t_" + this.myJD.getSessionToken() + "_" + this.deviceId;
   }
 };
+
+// src/crypto.js
+var ENC = new TextEncoder();
+var DEC = new TextDecoder();
+function bufferToHex(buffer) {
+  return [...new Uint8Array(buffer)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+function hexToBuffer(hex) {
+  if (typeof hex !== "string" || !/^(?:[0-9a-fA-F]{2})*$/.test(hex)) {
+    throw new MYJDDecodeException("Invalid hexadecimal string");
+  }
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
+  }
+  return bytes.buffer;
+}
+function base64ToBuffer(base64) {
+  const binString = atob(base64);
+  const bytes = new Uint8Array(binString.length);
+  for (let i = 0; i < binString.length; i++) {
+    bytes[i] = binString.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+function bufferToBase64(buffer) {
+  let binary = "";
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 32768;
+  for (let i = 0; i < bytes.byteLength; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+function concatBuffers(...buffers) {
+  const totalLen = buffers.reduce((acc, b) => acc + (b.byteLength || b.length), 0);
+  const tmp = new Uint8Array(totalLen);
+  let offset = 0;
+  for (const b of buffers) {
+    const u8 = b instanceof Uint8Array ? b : new Uint8Array(b);
+    tmp.set(u8, offset);
+    offset += u8.length;
+  }
+  return tmp;
+}
+function splitToken(secretTokenBuffer) {
+  const secretToken = new Uint8Array(secretTokenBuffer);
+  const half = Math.floor(secretToken.length / 2);
+  return { initVector: secretToken.slice(0, half), keyRaw: secretToken.slice(half) };
+}
+function sha256Digest(data, cryptoImpl) {
+  return cryptoImpl.subtle.digest("SHA-256", data);
+}
+async function hmacSha256Hex(keyBuffer, data, cryptoImpl) {
+  const key = await cryptoImpl.subtle.importKey("raw", keyBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await cryptoImpl.subtle.sign("HMAC", key, ENC.encode(data));
+  return bufferToHex(signature);
+}
+async function aesEncrypt(secretTokenBuffer, dataStr, cryptoImpl) {
+  const { initVector, keyRaw } = splitToken(secretTokenBuffer);
+  const key = await cryptoImpl.subtle.importKey("raw", keyRaw, { name: "AES-CBC" }, false, ["encrypt"]);
+  const encryptedBuffer = await cryptoImpl.subtle.encrypt({ name: "AES-CBC", iv: initVector }, key, ENC.encode(dataStr));
+  return bufferToBase64(encryptedBuffer);
+}
+async function aesDecrypt(secretTokenBuffer, dataBase64, cryptoImpl) {
+  const { initVector, keyRaw } = splitToken(secretTokenBuffer);
+  const key = await cryptoImpl.subtle.importKey("raw", keyRaw, { name: "AES-CBC" }, false, ["decrypt"]);
+  const decryptedBuffer = await cryptoImpl.subtle.decrypt({ name: "AES-CBC", iv: initVector }, key, base64ToBuffer(dataBase64));
+  return DEC.decode(decryptedBuffer);
+}
+
+// src/transport.js
+var RequestQueue = class {
+  constructor() {
+    this.tail = Promise.resolve();
+  }
+  /**
+   * Enqueues a callback after all previously enqueued ones settled.
+   * @param {Function} fn - Callback to run exclusively.
+   * @returns {Promise<any>} Result of the callback.
+   */
+  run(fn) {
+    const result = this.tail.then(fn, fn);
+    this.tail = result.catch(() => {
+    });
+    return result;
+  }
+};
+async function fetchWithTimeout(fetchImpl, url, options = {}, timeoutMs = void 0, signal = void 0) {
+  let effectiveSignal = signal;
+  if (timeoutMs !== void 0 && timeoutMs !== null) {
+    const timeoutSignal = AbortSignal.timeout(timeoutMs);
+    effectiveSignal = signal && typeof AbortSignal.any === "function" ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+  }
+  const res = await fetchImpl(url, { ...options, signal: effectiveSignal });
+  return { status: res.status, text: await res.text() };
+}
+
+// src/protocol.js
+function adaptParamsForRequest(params, connectionType) {
+  if (params === null)
+    return null;
+  let paramsRequest = [];
+  for (const param of params) {
+    if (param === null || param === void 0) {
+      paramsRequest.push(null);
+    } else if (typeof param === "string") {
+      paramsRequest.push(param);
+    } else if (Array.isArray(param)) {
+      paramsRequest.push(adaptParamsForRequest(param, connectionType));
+    } else if (typeof param === "object" && connectionType === "remoteapi") {
+      paramsRequest.push(param);
+    } else if (typeof param === "object") {
+      paramsRequest.push(JSON.stringify(param));
+    } else if (typeof param === "boolean" || typeof param === "number") {
+      paramsRequest.push(JSON.stringify(param));
+    } else {
+      paramsRequest.push(String(param));
+    }
+  }
+  return paramsRequest;
+}
+function buildRequestBody({ apiVersion, path, params, rid, connectionType }) {
+  return JSON.stringify({
+    apiVer: apiVersion,
+    url: path,
+    params: adaptParamsForRequest(params, connectionType),
+    rid
+  });
+}
+
+// src/client.js
 var MyJDApi = class {
   /**
    * @constructor
@@ -1327,7 +1442,7 @@ var MyJDApi = class {
     this._connected = false;
     this._timeout = 3e3;
     this._connectionType = "myjd";
-    this._requestQueue = Promise.resolve();
+    this._requestQueue = new RequestQueue();
   }
   /**
    * Retrieves the current session token.
@@ -1365,8 +1480,7 @@ var MyJDApi = class {
       throw new MYJDConnectionException("crypto.subtle is unavailable; a secure context (HTTPS or localhost) is required");
     }
     const data = ENC.encode(email.toLowerCase() + password + domain.toLowerCase());
-    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-    return hashBuffer;
+    return await sha256Digest(data, globalThis.crypto);
   }
   /**
    * Generates the new server and device encryption tokens after a successful connect or reconnect.
@@ -1385,9 +1499,9 @@ var MyJDApi = class {
     }
     const sessionTokenBuffer = hexToBuffer(this._sessionToken);
     let input = concatBuffers(oldToken, sessionTokenBuffer);
-    this._serverEncryptionToken = await crypto.subtle.digest("SHA-256", input);
+    this._serverEncryptionToken = await sha256Digest(input, globalThis.crypto);
     input = concatBuffers(this._deviceSecret, sessionTokenBuffer);
-    this._deviceEncryptionToken = await crypto.subtle.digest("SHA-256", input);
+    this._deviceEncryptionToken = await sha256Digest(input, globalThis.crypto);
   }
   /**
    * Generates the HMAC-SHA256 signature required for GET requests to the MyJDownloader cloud API.
@@ -1397,15 +1511,7 @@ var MyJDApi = class {
    * @returns {Promise<string>} A promise that resolves to the hexadecimal representation of the signature.
    */
   async _signatureCreate(keyBuffer, data) {
-    const key = await crypto.subtle.importKey(
-      "raw",
-      keyBuffer,
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["sign"]
-    );
-    const signature = await crypto.subtle.sign("HMAC", key, ENC.encode(data));
-    return bufferToHex(signature);
+    return await hmacSha256Hex(keyBuffer, data, globalThis.crypto);
   }
   /**
    * Decrypts AES-CBC encrypted data received from the API using a specific secret token.
@@ -1419,18 +1525,7 @@ var MyJDApi = class {
     if (this._connectionType === "remoteapi") {
       return dataBase64;
     }
-    const secretToken = new Uint8Array(secretTokenBuffer);
-    const half = Math.floor(secretToken.length / 2);
-    const initVector = secretToken.slice(0, half);
-    const keyRaw = secretToken.slice(half);
-    const key = await crypto.subtle.importKey("raw", keyRaw, { name: "AES-CBC" }, false, ["decrypt"]);
-    const encryptedData = base64ToBuffer(dataBase64);
-    const decryptedBuffer = await crypto.subtle.decrypt(
-      { name: "AES-CBC", iv: initVector },
-      key,
-      encryptedData
-    );
-    return DEC.decode(decryptedBuffer);
+    return await aesDecrypt(secretTokenBuffer, dataBase64, globalThis.crypto);
   }
   /**
    * Encrypts a JSON payload using AES-CBC encryption and a specific secret token.
@@ -1443,18 +1538,7 @@ var MyJDApi = class {
     if (this._connectionType === "remoteapi") {
       return dataStr;
     }
-    const secretToken = new Uint8Array(secretTokenBuffer);
-    const half = Math.floor(secretToken.length / 2);
-    const initVector = secretToken.slice(0, half);
-    const keyRaw = secretToken.slice(half);
-    const key = await crypto.subtle.importKey("raw", keyRaw, { name: "AES-CBC" }, false, ["encrypt"]);
-    const encodedData = ENC.encode(dataStr);
-    const encryptedBuffer = await crypto.subtle.encrypt(
-      { name: "AES-CBC", iv: initVector },
-      key,
-      encodedData
-    );
-    return bufferToBase64(encryptedBuffer);
+    return await aesEncrypt(secretTokenBuffer, dataStr, globalThis.crypto);
   }
   /**
    * Updates the request ID (rid) to the current timestamp. This ID is used for tracking requests
@@ -1635,11 +1719,7 @@ var MyJDApi = class {
    * @throws {MYJDApiException} For API-specific errors (e.g., Auth Failed, Bad Parameters).
    */
   async requestApi(path, httpMethod = "GET", params = null, action = null, api = null) {
-    const run = () => this._requestApiInternal(path, httpMethod, params, action, api);
-    const result = this._requestQueue.then(run, run);
-    this._requestQueue = result.catch(() => {
-    });
-    return result;
+    return this._requestQueue.run(() => this._requestApiInternal(path, httpMethod, params, action, api));
   }
   async _requestApiInternal(path, httpMethod = "GET", params = null, action = null, api = null) {
     if (!api)
@@ -1696,22 +1776,18 @@ var MyJDApi = class {
       }
       finalUrl = api + query;
       try {
-        const res = await fetch(finalUrl, { method: "GET", signal: AbortSignal.timeout(this._timeout) });
-        encryptedResponse = {
-          status: res.status,
-          text: await res.text()
-        };
+        encryptedResponse = await fetchWithTimeout((url, opts) => fetch(url, opts), finalUrl, { method: "GET" }, this._timeout);
       } catch (e) {
         throw new MYJDConnectionException("No connection established\n");
       }
     } else {
-      const paramsRequest = {
-        "apiVer": this._apiVersion,
-        "url": path,
-        "params": this._adaptParamsForRequest(params),
-        "rid": this._requestId
-      };
-      data = JSON.stringify(paramsRequest);
+      data = buildRequestBody({
+        apiVersion: this._apiVersion,
+        path,
+        params,
+        rid: this._requestId,
+        connectionType: this._connectionType
+      });
       const encryptedData = await this._encrypt(this._deviceEncryptionToken, data);
       let requestUrl;
       if (action !== null) {
@@ -1720,16 +1796,11 @@ var MyJDApi = class {
         requestUrl = api + path;
       }
       try {
-        const res = await fetch(requestUrl, {
+        encryptedResponse = await fetchWithTimeout((url, opts) => fetch(url, opts), requestUrl, {
           method: "POST",
           headers: { "Content-Type": this._contentType },
-          body: encryptedData,
-          signal: AbortSignal.timeout(this._timeout)
-        });
-        encryptedResponse = {
-          status: res.status,
-          text: await res.text()
-        };
+          body: encryptedData
+        }, this._timeout);
       } catch (e) {
         return null;
       }
@@ -1794,31 +1865,9 @@ REQUEST_URL: ${api}${path}
    * @returns {any[] | null} The adapted list of parameters ready for the API request object.
    */
   _adaptParamsForRequest(params) {
-    if (params === null)
-      return null;
-    let paramsRequest = [];
-    for (const param of params) {
-      if (param === null || param === void 0) {
-        paramsRequest.push(null);
-      } else if (typeof param === "string") {
-        paramsRequest.push(param);
-      } else if (Array.isArray(param)) {
-        paramsRequest.push(this._adaptParamsForRequest(param));
-      } else if (typeof param === "object" && param !== null && this._connectionType === "remoteapi") {
-        paramsRequest.push(param);
-      } else if (typeof param === "object" && param !== null) {
-        paramsRequest.push(JSON.stringify(param));
-      } else if (typeof param === "boolean" || typeof param === "number") {
-        paramsRequest.push(JSON.stringify(param));
-      } else {
-        paramsRequest.push(String(param));
-      }
-    }
-    return paramsRequest;
+    return adaptParamsForRequest(params, this._connectionType);
   }
 };
-if (typeof window !== "undefined")
-  window.MyJDApi = MyJDApi;
 export {
   Accounts,
   Captcha,

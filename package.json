@@ -6,20 +6,31 @@
   "module": "dist/jdapi.esm.min.js",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/jdapi.esm.min.js",
       "default": "./dist/jdapi.min.js"
     },
-    "./src/*": "./src/*"
+    "./browser": {
+      "types": "./dist/index.d.ts",
+      "import": "./src/browser.js",
+      "default": "./src/browser.js"
+    },
+    "./node": {
+      "types": "./dist/index.d.ts",
+      "import": "./src/node.js",
+      "default": "./src/node.js"
+    }
   },
+  "sideEffects": false,
   "files": [
-    "dist/",
-    "src/"
+    "dist/"
   ],
   "scripts": {
     "clean": "rm -rf dist",
-    "build:iife": "esbuild src/index.js --bundle --sourcemap --outfile=dist/jdapi.js --target=esnext && esbuild src/index.js --bundle --minify --sourcemap --outfile=dist/jdapi.min.js --target=esnext",
+    "build:iife": "esbuild src/browser.js --bundle --sourcemap --outfile=dist/jdapi.js --target=esnext && esbuild src/browser.js --bundle --minify --sourcemap --outfile=dist/jdapi.min.js --target=esnext",
     "build:esm": "esbuild src/index.js --bundle --sourcemap --format=esm --outfile=dist/jdapi.esm.js --target=esnext && esbuild src/index.js --bundle --minify --sourcemap --format=esm --outfile=dist/jdapi.esm.min.js --target=esnext",
-    "build": "npm run clean && npm run build:iife && npm run build:esm",
+    "build:dts": "node scripts/gen-dts.mjs",
+    "build": "npm run clean && npm run build:iife && npm run build:esm && npm run build:dts",
     "docs": "jsdoc src/*.js -R README.md -d docs",
     "test": "node --test tests/",
     "test:live": "JD_LIVE=1 node --test tests/live.test.js"
