@@ -1,6 +1,6 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { MyJDApi } from '../src/index.js';
+import { JDApiClient } from '../src/index.js';
 import { MYJDApiException, MYJDDecodeException, MYJDConnectionException } from '../src/exception.js';
 import { createFakeServer } from './fake-server.mjs';
 
@@ -8,14 +8,14 @@ const realFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = realFetch; });
 
 async function connectedApi(fake, options = {}) {
-    const api = new MyJDApi({ fetch: fake.fetch, ...options });
+    const api = new JDApiClient({ fetch: fake.fetch, ...options });
     await api.connect(fake.email, fake.password);
     return api;
 }
 
 test('connect after directConnect restores cloud url and content type', async () => {
     const fake = createFakeServer();
-    const api = new MyJDApi({ fetch: fake.fetch });
+    const api = new JDApiClient({ fetch: fake.fetch });
     await api.directConnect('127.0.0.1', 3128);
     assert.equal(api._apiUrl, 'http://127.0.0.1:3128');
     await api.connect(fake.email, fake.password);
@@ -80,13 +80,13 @@ test('session secrets are not exposed by JSON serialization', async () => {
 
 test('connect without crypto.subtle fails with a clear connection exception', async () => {
     const fake = createFakeServer();
-    const api = new MyJDApi({ fetch: fake.fetch, crypto: undefined });
+    const api = new JDApiClient({ fetch: fake.fetch, crypto: undefined });
     await assert.rejects(api.connect(fake.email, fake.password), MYJDConnectionException);
 });
 
 test('connectCloud and connectDirect factories keep endpoint state separate', async () => {
     const fake = createFakeServer();
-    const api = new MyJDApi({ fetch: fake.fetch });
+    const api = new JDApiClient({ fetch: fake.fetch });
     await api.connectDirect('127.0.0.1', 3128);
     assert.equal(api.getConnectionType(), 'remoteapi');
     await api.connectCloud(fake.email, fake.password);

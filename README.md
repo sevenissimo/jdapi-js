@@ -31,11 +31,11 @@ npm install
 ## Usage
 
 ```javascript
-import { MyJDApi } from './dist/jdapi.esm.js';
+import { JDApiClient } from './dist/jdapi.esm.js';
 
 (async () => {
     // 1. Initialize the API client
-    const api = new MyJDApi();
+    const api = new JDApiClient();
 
     // 2. Set the application key (optional, but recommended)
     api.setAppKey("My_New_JD_CLient_0.1");

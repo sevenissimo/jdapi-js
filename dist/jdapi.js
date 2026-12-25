@@ -1,4 +1,4 @@
-var JDapi = (() => {
+var JDApi = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
@@ -57,6 +57,7 @@ var JDapi = (() => {
     EXCEPTION_UNKNOWN: () => EXCEPTION_UNKNOWN,
     Extension: () => Extension,
     JD: () => JD,
+    JDApiClient: () => JDApiClient,
     JDDevice: () => JDDevice,
     Linkgrabber: () => Linkgrabber,
     MYJDApiCommandNotFoundException: () => MYJDApiCommandNotFoundException,
@@ -91,7 +92,6 @@ var JDapi = (() => {
     MYJDTokenInvalidException: () => MYJDTokenInvalidException,
     MYJDTooManyRequestsException: () => MYJDTooManyRequestsException,
     MYJDUnknownException: () => MYJDUnknownException,
-    MyJDApi: () => MyJDApi,
     Reconnect: () => Reconnect,
     System: () => System,
     Toolbar: () => Toolbar,
@@ -1605,8 +1605,8 @@ var JDapi = (() => {
   var JDDevice = class {
     /**
      * @constructor
-     * @param {MyJDApi} jd - The main MyJDApi instance.
-     * @param {Object} deviceDict - The raw device information object from the MyJDApi `listdevices` response.
+     * @param {JDApiClient} jd - The main JDApiClient instance.
+     * @param {Object} deviceDict - The raw device information object from the JDApiClient `listdevices` response.
      */
     constructor(jd, deviceDict) {
       this.name = deviceDict["name"];
@@ -1920,7 +1920,7 @@ var JDapi = (() => {
   }
 
   // src/client.js
-  var MyJDApi = class {
+  var JDApiClient = class {
     /**
      * @constructor
      * @param {Object} [options] - Optional injected dependencies and configuration.
@@ -2467,9 +2467,9 @@ REQUEST_URL: ${api}${path}
   // src/facade.js
   function createClient(options = {}) {
     const { sessionStore = null, ...clientOptions } = options;
-    const api = new MyJDApi(clientOptions);
+    const api = new JDApiClient(clientOptions);
     return {
-      /** @type {MyJDApi} The underlying client. */
+      /** @type {JDApiClient} The underlying client. */
       api,
       /**
        * Connects to the cloud API and remembers the account email (never the password).

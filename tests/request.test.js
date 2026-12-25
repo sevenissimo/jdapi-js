@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MyJDApi } from '../src/index.js';
+import { JDApiClient } from '../src/index.js';
 import { MYJDConnectionException } from '../src/exception.js';
 
 function remoteApi(fetchImpl, extraOptions = {}) {
-    const api = new MyJDApi({ fetch: fetchImpl, ...extraOptions });
+    const api = new JDApiClient({ fetch: fetchImpl, ...extraOptions });
     api._connectionType = 'remoteapi';
     api._connected = true;
     api._apiUrl = 'http://fake';

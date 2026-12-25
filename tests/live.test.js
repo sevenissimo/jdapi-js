@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MyJDApi } from '../src/index.js';
+import { JDApiClient } from '../src/index.js';
 
 // Live tests run only on demand against a playground JDownloader instance:
 //   JD_LIVE=1 JD_CREDS_FILE=/path/to/MyJDownloaderSettings.json npm run test:live
@@ -18,7 +18,7 @@ function credentials() {
 
 test('live playground end-to-end', { skip: !enabled }, async () => {
     const { email, password } = credentials();
-    const api = new MyJDApi({ timeoutMs: 60000 }); // /config/list legitimately takes several seconds
+    const api = new JDApiClient({ timeoutMs: 60000 }); // /config/list legitimately takes several seconds
     await api.connect(email, password);
     try {
         const devices = api.listDevices();

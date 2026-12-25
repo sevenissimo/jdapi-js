@@ -23,7 +23,7 @@ import { adaptParamsForRequest, buildRequestBody } from './protocol.js';
  * @description The main client class for interacting with the MyJDownloader API.
  * It manages authentication, encryption keys, sessions, and device discovery.
  */
-export class MyJDApi {
+export class JDApiClient {
     /**
      * @constructor
      * @param {Object} [options] - Optional injected dependencies and configuration.
