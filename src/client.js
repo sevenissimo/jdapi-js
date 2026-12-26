@@ -9,6 +9,7 @@ import {
 import { JDDevice } from './device.js';
 import {
     ENC,
+    bufferToHex,
     concatBuffers,
     hexToBuffer,
     sha256Digest,
@@ -141,6 +142,22 @@ export class JDApiClient {
         this._connectionType = "myjd";
         this._apiUrl = this._baseUrl;
         this._contentType = "application/aesjson-jd; charset=utf-8";
+    }
+
+    /**
+     * Clears all session-specific in-memory state.
+     * @private
+     * @returns {void}
+     */
+    _clearSessionState() {
+        this._loginSecret = null;
+        this._deviceSecret = null;
+        this._sessionToken = null;
+        this._regainToken = null;
+        this._serverEncryptionToken = null;
+        this._deviceEncryptionToken = null;
+        this._devices = null;
+        this._connected = false;
     }
 
     /**
@@ -382,6 +399,83 @@ export class JDApiClient {
         this._regainToken = response["regaintoken"];
         this._serverEncryptionToken = tokens.serverEncryptionToken;
         this._deviceEncryptionToken = tokens.deviceEncryptionToken;
+        return response;
+    }
+
+    /**
+     * Exports the current cloud session as a plain JSON-serializable object so an
+     * application can resume it later (e.g. after a page reload) without the password.
+     * The library writes nothing to storage; persisting the returned object and
+     * protecting it is the application's responsibility. Treat the exported object
+     * like a refresh-token credential: it contains server-issued tokens, a derived
+     * signing key, and the password-derived device secret needed to rotate device
+     * tokens on reconnect. It never contains the password, email or login secret.
+     * @returns {{version: number, sessionToken: string, regainToken: string, serverEncryptionToken: string, deviceSecret: string}} Session export object.
+     * @throws {MYJDConnectionException} If no established cloud session exists.
+     */
+    exportSession() {
+        if (this._connectionType !== "myjd" || !this._connected || !this._sessionToken || !this._regainToken || !this._serverEncryptionToken || !this._deviceSecret) {
+            throw new MYJDConnectionException("No established cloud session to export\n");
+        }
+        return {
+            version: 1,
+            sessionToken: this._sessionToken,
+            regainToken: this._regainToken,
+            serverEncryptionToken: bufferToHex(this._serverEncryptionToken),
+            deviceSecret: bufferToHex(this._deviceSecret)
+        };
+    }
+
+    /**
+     * Restores a session previously produced by exportSession() without the password,
+     * by validating it through reconnect() (which rotates all session tokens).
+     * On any failure the client is left disconnected with all session state cleared.
+     * @param {Object} data - Exported session object.
+     * @returns {Promise<Object>} Reconnect response with the rotated session tokens.
+     * @throws {TypeError} On malformed data or unsupported version (before any network activity).
+     * @throws {MYJDDecodeException} On malformed hex fields or undecryptable responses.
+     * @throws {MYJDSessionException|MYJDTokenInvalidException} If the session expired or was disconnected.
+     * @throws {MYJDConnectionException} On network failure.
+     */
+    async restoreSession(data) {
+        this._clearSessionState();
+        this._resetCloudEndpoint();
+
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+            throw new TypeError('Invalid session data: expected an object');
+        }
+        if (data.version !== 1) {
+            throw new TypeError(`Unsupported session version: ${data.version}`);
+        }
+        for (const field of ['sessionToken', 'regainToken', 'serverEncryptionToken', 'deviceSecret']) {
+            if (typeof data[field] !== 'string' || data[field] === '') {
+                throw new TypeError(`Invalid session data: missing ${field}`);
+            }
+        }
+        const serverEncryptionToken = hexToBuffer(data.serverEncryptionToken);
+        const deviceSecret = hexToBuffer(data.deviceSecret);
+        hexToBuffer(data.sessionToken);
+        if (serverEncryptionToken.byteLength !== 32 || deviceSecret.byteLength !== 32) {
+            throw new MYJDDecodeException('Invalid session data: encryption tokens must be 32 bytes');
+        }
+
+        this._disposed = false;
+        this._sessionToken = data.sessionToken;
+        this._regainToken = data.regainToken;
+        this._serverEncryptionToken = serverEncryptionToken;
+        this._deviceSecret = deviceSecret;
+        this._connected = true;
+
+        let response;
+        try {
+            response = await this.reconnect();
+        } catch (e) {
+            this._clearSessionState();
+            this._resetCloudEndpoint();
+            throw e;
+        }
+        this._connected = true;
+        await this.updateDevices();
         return response;
     }
 

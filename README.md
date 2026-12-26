@@ -74,6 +74,28 @@ import { JDApiClient } from 'jdapi';
 })();
 ```
 
+Resuming a session without the password: `exportSession()` returns a plain
+JSON-serializable object (no password, email or login secret inside) that an
+application can persist — in storage of its own choosing and under its own
+protection — so a later page load can resume with `restoreSession()`:
+
+```javascript
+import { JDApiClient } from 'jdapi';
+
+// After connect(), capture the session for a later reload:
+const exported = api.exportSession();
+// (store `exported` yourself, encrypted/at-rest protected like a refresh token)
+
+// After a reload, resume without the password:
+const api2 = new JDApiClient();
+await api2.restoreSession(exported);
+// restoreSession() validates via reconnect() and rotates the tokens:
+// persist api2.exportSession() again instead of the old object.
+// Invalid, expired or disconnected sessions throw a typed error
+// (TypeError/MYJDDecodeException/MYJDSessionException) and leave the
+// client disconnected. The library itself never writes to storage.
+```
+
 CommonJS and browser:
 
 ```javascript
