@@ -25,7 +25,7 @@ This project was initiated by porting the proven and reliable logic from the [My
 ## Installation
 
 ```bash
-npm install jdapi
+npm install @sevenissimo/jdapi
 ```
 
 ## Usage
@@ -33,7 +33,7 @@ npm install jdapi
 ES Modules (Node.js):
 
 ```javascript
-import { JDApiClient } from 'jdapi';
+import { JDApiClient } from '@sevenissimo/jdapi';
 
 (async () => {
     // 1. Initialize the API client
@@ -80,7 +80,7 @@ application can persist — in storage of its own choosing and under its own
 protection — so a later page load can resume with `restoreSession()`:
 
 ```javascript
-import { JDApiClient } from 'jdapi';
+import { JDApiClient } from '@sevenissimo/jdapi';
 
 // After connect(), capture the session for a later reload:
 const exported = api.exportSession();
@@ -99,9 +99,9 @@ await api2.restoreSession(exported);
 CommonJS and browser:
 
 ```javascript
-const { JDApiClient } = require('jdapi');
-// or, in a browser via the `jdapi/browser` entry point:
-// import { JDApiClient } from 'jdapi/browser';
+const { JDApiClient } = require('@sevenissimo/jdapi');
+// or, in a browser via the `@sevenissimo/jdapi/browser` entry point:
+// import { JDApiClient } from '@sevenissimo/jdapi/browser';
 // or load dist/jdapi.global.min.js as a classic script and use window.JDApi.
 ```
 

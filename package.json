@@ -1,5 +1,5 @@
 {
-  "name": "jdapi",
+  "name": "@sevenissimo/jdapi",
   "version": "1.0.0",
   "description": "Modern Async JDownloader API Client",
   "type": "module",

@@ -18,15 +18,15 @@ test('packed tarball works for ESM import, subpaths and CJS require', async () =
         assert.ok(fs.existsSync(tarball), `tarball created: ${tarballName}`);
 
         const consumer = path.join(tmp, 'consumer');
-        const jdapiDir = path.join(consumer, 'node_modules', 'jdapi');
+        const jdapiDir = path.join(consumer, 'node_modules', '@sevenissimo', 'jdapi');
         fs.mkdirSync(jdapiDir, { recursive: true });
         fs.writeFileSync(path.join(consumer, 'package.json'), '{"type":"module"}\n');
         await execFileAsync('tar', ['-xzf', tarball, '--strip-components=1', '-C', jdapiDir]);
 
         fs.writeFileSync(path.join(consumer, 'check.mjs'), `
-            import * as root from 'jdapi';
-            import * as nodeEntry from 'jdapi/node';
-            import * as browserEntry from 'jdapi/browser';
+            import * as root from '@sevenissimo/jdapi';
+            import * as nodeEntry from '@sevenissimo/jdapi/node';
+            import * as browserEntry from '@sevenissimo/jdapi/browser';
             for (const [label, m] of [['root', root], ['node', nodeEntry], ['browser', browserEntry]]) {
                 if (typeof m.JDApiClient !== 'function') throw new Error(label + ': JDApiClient missing');
                 if (typeof m.MYJDApiException !== 'function') throw new Error(label + ': MYJDApiException missing');
@@ -34,7 +34,7 @@ test('packed tarball works for ESM import, subpaths and CJS require', async () =
             console.log('ESM-OK');
         `);
         fs.writeFileSync(path.join(consumer, 'check.cjs'), `
-            const m = require('jdapi');
+            const m = require('@sevenissimo/jdapi');
             if (typeof m.JDApiClient !== 'function') throw new Error('require: JDApiClient missing');
             console.log('CJS-OK');
         `);
