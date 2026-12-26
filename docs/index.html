@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Home</title>
+
+    <!--[if lt IE 9]>
+      <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Home</h1>
+
+    
+
+
+
+    
+
+
+    <h3> </h3>
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+    <section>
+        <article><h1>MyJDownloader API for JavaScript (ESM) Client</h1>
+<p>The <code>MyJDownloader API for JavaScript (ESM) Client</code> library is a modern, pragmatic implementation that provides a complete and secure interface for communicating with the remote My.JDownloader API. It acts as a <strong>reliable API base</strong> for building <strong>modern clients</strong> (e.g., web dashboards, CLI tools, or automation scripts). It allows users to manage and automate all JDownloader functionalities (such as adding links, managing downloads, and controlling devices) via JavaScript code.</p>
+<h2>Rationale</h2>
+<p>I found the official <a href="https://my.jdownloader.org/developers/index.html">MyJDownloader documentation</a> <strong>incomplete, imprecise, outdated, and unreliable</strong>, making development based solely on it highly impractical.</p>
+<blockquote>
+<p>&quot;The API changes regularly, changes in this document will happen every so often&quot; - MyJDownloader Developers</p>
+</blockquote>
+<p>This project was initiated by porting the proven and reliable logic from the <a href="https://github.com/mmarquezs/My.Jdownloader-API-Python-Library">My.Jdownloader-API-Python-Library</a> to ensure stability and correctness in the JavaScript environment.</p>
+<h2>Features</h2>
+<ul>
+<li>
+<p><strong>ESM and CJS</strong>: <code>import</code> from Node.js (20+) or modern browsers; <code>require</code> (CJS) and a classic-script browser global (<code>window.JDApi</code> via <code>dist/jdapi.global.min.js</code>) are also supported.</p>
+</li>
+<li>
+<p><strong>Zero Dependencies</strong>: Relies on native <code>crypto.subtle</code> and <code>fetch</code> API.</p>
+</li>
+<li>
+<p><strong>Security</strong>: Handles the mandatory API security procedure using <strong>AES-128-CBC</strong> encryption of device payloads and <strong>HMAC-SHA256</strong> signatures on cloud GET requests. Session secrets are stored non-enumerably and are never persisted by the library.</p>
+</li>
+<li>
+<p><strong>Async/Await</strong>: Fully asynchronous architecture; requests are serialized internally so parallel calls are safe.</p>
+</li>
+<li>
+<p><strong>Direct Connection</strong>: Support for local IP connection with automatic fallback to Relay. Warning: the deprecated direct RemoteAPI (<code>directConnect</code>) is plaintext HTTP and unauthenticated — trusted local networks only, never expose it publicly.</p>
+</li>
+</ul>
+<h2>Installation</h2>
+<pre class="prettyprint source lang-bash"><code>npm install @sevenissimo/jdapi
+</code></pre>
+<h2>Usage</h2>
+<p>ES Modules (Node.js):</p>
+<pre class="prettyprint source lang-javascript"><code>import { JDApiClient } from '@sevenissimo/jdapi';
+
+(async () => {
+    // 1. Initialize the API client
+    const api = new JDApiClient();
+
+    // 2. Set the application key (optional, but recommended)
+    api.setAppKey(&quot;My_New_JD_Client_0.1&quot;);
+
+    // 3. Connect using username and password
+    await api.connect(&quot;email@example.com&quot;, &quot;password&quot;);
+
+    // 4. Get a specific device by name, or the first available device
+    const device = api.getDevice();
+
+    // 5. Query the packages list from the download queue
+    const queryParams = {
+        &quot;bytesLoaded&quot; : true,
+        &quot;bytesTotal&quot; : true,
+        &quot;comment&quot; : false,
+        &quot;enabled&quot; : true,
+        &quot;eta&quot; : true,
+        &quot;priority&quot; : false,
+        &quot;finished&quot; : true,
+        &quot;running&quot; : true,
+        &quot;speed&quot; : true,
+        &quot;status&quot; : true,
+        &quot;childCount&quot; : true,
+        &quot;hosts&quot; : true,
+        &quot;saveTo&quot; : true,
+        &quot;maxResults&quot; : -1,
+        &quot;startAt&quot; : 0,
+    };
+
+    const packages = await device.downloads.queryPackages([queryParams]);
+
+    console.log(`Successfully retrieved ${packages.length} packages from device:`, device.name);
+    // console.log(packages); // Uncomment to see package details
+})();
+</code></pre>
+<p>Resuming a session without the password: <code>exportSession()</code> returns a plain
+JSON-serializable object (no password, email or login secret inside) that an
+application can persist — in storage of its own choosing and under its own
+protection — so a later page load can resume with <code>restoreSession()</code>:</p>
+<pre class="prettyprint source lang-javascript"><code>import { JDApiClient } from '@sevenissimo/jdapi';
+
+// After connect(), capture the session for a later reload:
+const exported = api.exportSession();
+// (store `exported` yourself, encrypted/at-rest protected like a refresh token)
+
+// After a reload, resume without the password:
+const api2 = new JDApiClient();
+await api2.restoreSession(exported);
+// restoreSession() validates via reconnect() and rotates the tokens:
+// persist api2.exportSession() again instead of the old object.
+// Invalid, expired or disconnected sessions throw a typed error
+// (TypeError/MYJDDecodeException/MYJDSessionException) and leave the
+// client disconnected. The library itself never writes to storage.
+</code></pre>
+<p>CommonJS and browser:</p>
+<pre class="prettyprint source lang-javascript"><code>const { JDApiClient } = require('@sevenissimo/jdapi');
+// or, in a browser via the `@sevenissimo/jdapi/browser` entry point:
+// import { JDApiClient } from '@sevenissimo/jdapi/browser';
+// or load dist/jdapi.global.min.js as a classic script and use window.JDApi.
+</code></pre>
+<p>Alternatively, <code>createClient({ sessionStore })</code> (see <code>src/facade.js</code>) wraps
+connect/device-selection/dispose and can remember the selected device in a
+non-secret session store (<code>createSessionStore</code>, <code>createBrowserSessionStore</code>).</p>
+<h2>Development</h2>
+<ul>
+<li><strong>Build</strong>: Minify and bundle using esbuild (ESM, CJS and browser-global builds, plus generated types).</li>
+</ul>
+<pre class="prettyprint source lang-bash"><code>npm run build
+</code></pre>
+<ul>
+<li><strong>Docs</strong>: Generate JSDoc documentation.</li>
+</ul>
+<pre class="prettyprint source lang-bash"><code>npm run docs
+</code></pre>
+<ul>
+<li><strong>Tests</strong>: Unit/protocol tests run against a fake encrypted server; live tests are gated and need playground credentials.</li>
+</ul>
+<pre class="prettyprint source lang-bash"><code>npm test
+JD_LIVE=1 JD_CREDS_FILE=/path/to/MyJDownloaderSettings.json npm run test:live
+</code></pre>
+<h2>Credits</h2>
+<p>This library is a direct port of the Python library created by <strong>mmarquezs</strong>.
+Original Repo: <a href="https://github.com/mmarquezs/My.Jdownloader-API-Python-Library">My.Jdownloader-API-Python-Library</a></p></article>
+    </section>
+
+
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="Accounts.html">Accounts</a></li><li><a href="Captcha.html">Captcha</a></li><li><a href="Config.html">Config</a></li><li><a href="Dialog.html">Dialog</a></li><li><a href="DownloadController.html">DownloadController</a></li><li><a href="Downloads.html">Downloads</a></li><li><a href="Extension.html">Extension</a></li><li><a href="JD.html">JD</a></li><li><a href="JDApiClient.html">JDApiClient</a></li><li><a href="JDDevice.html">JDDevice</a></li><li><a href="Linkgrabber.html">Linkgrabber</a></li><li><a href="Reconnect.html">Reconnect</a></li><li><a href="RequestQueue.html">RequestQueue</a></li><li><a href="System.html">System</a></li><li><a href="Toolbar.html">Toolbar</a></li><li><a href="Update.html">Update</a></li></ul><h3>Global</h3><ul><li><a href="global.html#DEC">DEC</a></li><li><a href="global.html#ENC">ENC</a></li><li><a href="global.html#ENDPOINTS">ENDPOINTS</a></li><li><a href="global.html#adaptParamsForRequest">adaptParamsForRequest</a></li><li><a href="global.html#aesDecrypt">aesDecrypt</a></li><li><a href="global.html#aesEncrypt">aesEncrypt</a></li><li><a href="global.html#api">api</a></li><li><a href="global.html#base64ToBuffer">base64ToBuffer</a></li><li><a href="global.html#bufferToBase64">bufferToBase64</a></li><li><a href="global.html#bufferToHex">bufferToHex</a></li><li><a href="global.html#buildDirectApiUrl">buildDirectApiUrl</a></li><li><a href="global.html#buildRequestBody">buildRequestBody</a></li><li><a href="global.html#concatBuffers">concatBuffers</a></li><li><a href="global.html#connect">connect</a></li><li><a href="global.html#createBrowserSessionStore">createBrowserSessionStore</a></li><li><a href="global.html#createClient">createClient</a></li><li><a href="global.html#createSessionStore">createSessionStore</a></li><li><a href="global.html#disconnect">disconnect</a></li><li><a href="global.html#dispose">dispose</a></li><li><a href="global.html#fetchWithTimeout">fetchWithTimeout</a></li><li><a href="global.html#getDevice">getDevice</a></li><li><a href="global.html#hexToBuffer">hexToBuffer</a></li><li><a href="global.html#hmacSha256Hex">hmacSha256Hex</a></li><li><a href="global.html#listDevices">listDevices</a></li><li><a href="global.html#listEndpointPaths">listEndpointPaths</a></li><li><a href="global.html#sha256Digest">sha256Digest</a></li><li><a href="global.html#splitToken">splitToken</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sat Dec 26 2026 14:46:03 GMT+0100 (Ora standard dell’Europa centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+</body>
+</html>
