@@ -37,7 +37,7 @@
     "build:cjs": "esbuild src/index.js --bundle --sourcemap --format=cjs --outfile=dist/jdapi.cjs --target=esnext && esbuild src/index.js --bundle --minify --sourcemap --format=cjs --outfile=dist/jdapi.min.cjs --target=esnext",
     "build:dts": "node scripts/gen-dts.mjs",
     "build": "npm run clean && npm run build:iife && npm run build:esm && npm run build:cjs && npm run build:dts",
-    "docs": "jsdoc src/*.js src/namespaces/*.js -R README.md -d docs",
+    "docs": "jsdoc src/*.js src/namespaces/*.js -R README.md -d docs && node scripts/clean-docs.mjs",
     "test": "node --test tests/",
     "test:live": "JD_LIVE=1 node --test tests/live.test.js"
   },

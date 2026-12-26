@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: namespaces/config.js</title>
+
+    <!--[if lt IE 9]>
+      <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: namespaces/config.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>import { ENDPOINTS } from './endpoints.js';
+
+/**
+ * @class
+ * @description Provides methods to read and modify configuration settings of JDownloader.
+ */
+export class Config {
+    /**
+     * @constructor
+     * @param {JDDevice} device - The JDDevice instance this controller is bound to.
+     */
+    constructor(device) {
+        /** @type {JDDevice} */
+        this.device = device;
+    }
+
+    /**
+     * Lists all configurable settings interfaces.
+     * @param {Object} [params=null] - Optional parameters for listing.
+     * @returns {Promise&lt;Object>} A promise that resolves to an object listing configuration interfaces.
+     */
+    async list(params = null) {
+        return await this.device.action(ENDPOINTS.config.list.path, params ?? []);
+    }
+
+    /**
+     * Lists possible values for an enum configuration type.
+     * @param {string} type - The enum type name.
+     * @returns {Promise&lt;Object[]>} A promise that resolves to an array of possible enum values.
+     */
+    async listEnum(type) {
+        return await this.device.action(ENDPOINTS.config.listEnum.path, [type]);
+    }
+
+    /**
+     * Retrieves the current value of a specific configuration key.
+     * @param {string} interfaceName - The name of the configuration interface (e.g., 'org.jdownloader.settings.GeneralSettings').
+     * @param {string} storage - The storage name (e.g., 'default').
+     * @param {string} key - The key of the configuration item.
+     * @returns {Promise&lt;any>} A promise that resolves to the configuration value (string, number, boolean, or object).
+     */
+    async get(interfaceName, storage, key) {
+        const params = [interfaceName, storage, key];
+        return await this.device.action(ENDPOINTS.config.get.path, params);
+    }
+
+    /**
+     * Retrieves the default value of a specific configuration key.
+     * @param {string} interfaceName - The name of the configuration interface.
+     * @param {string} storage - The storage name.
+     * @param {string} key - The key of the configuration item.
+     * @returns {Promise&lt;any>} A promise that resolves to the default configuration value.
+     */
+    async getDefault(interfaceName, storage, key) {
+        const params = [interfaceName, storage, key];
+        return await this.device.action(ENDPOINTS.config.getDefault.path, params);
+    }
+
+    /**
+     * Queries configuration settings based on filtering criteria.
+     * @param {Object[]} [params] - An array of query objects defining what data fields to retrieve and filter.
+     * @returns {Promise&lt;Object[]>} A promise that resolves to an array of matching configuration objects.
+     */
+    async query(params = [{
+        "configInterface": "",
+        "defaultValues": true,
+        "description": true,
+        "enumInfo": true,
+        "includeExtensions": true,
+        "pattern": "",
+        "values": true
+    }]) {
+        return await this.device.action(ENDPOINTS.config.query.path, params);
+    }
+
+    /**
+     * Resets a specific configuration key to its default value.
+     * @param {string} interfaceName - The name of the configuration interface.
+     * @param {string} storage - The storage name.
+     * @param {string} key - The key of the configuration item to reset.
+     * @returns {Promise&lt;boolean>} A promise that resolves to true upon successful reset.
+     */
+    async reset(interfaceName, storage, key) {
+        const params = [interfaceName, storage, key];
+        return await this.device.action(ENDPOINTS.config.reset.path, params);
+    }
+
+    /**
+     * Sets the value of a specific configuration key.
+     * @param {string} interfaceName - The name of the configuration interface.
+     * @param {string} storage - The storage name.
+     * @param {string} key - The key of the configuration item to set.
+     * @param {any} value - The new value (string, number, boolean, or object).
+     * @returns {Promise&lt;boolean>} A promise that resolves to true upon successful setting.
+     */
+    async set(interfaceName, storage, key, value) {
+        const params = [interfaceName, storage, key, value];
+        return await this.device.action(ENDPOINTS.config.set.path, params);
+    }
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="Accounts.html">Accounts</a></li><li><a href="Captcha.html">Captcha</a></li><li><a href="Config.html">Config</a></li><li><a href="Dialog.html">Dialog</a></li><li><a href="DownloadController.html">DownloadController</a></li><li><a href="Downloads.html">Downloads</a></li><li><a href="Extension.html">Extension</a></li><li><a href="JD.html">JD</a></li><li><a href="JDApiClient.html">JDApiClient</a></li><li><a href="JDDevice.html">JDDevice</a></li><li><a href="Linkgrabber.html">Linkgrabber</a></li><li><a href="Reconnect.html">Reconnect</a></li><li><a href="RequestQueue.html">RequestQueue</a></li><li><a href="System.html">System</a></li><li><a href="Toolbar.html">Toolbar</a></li><li><a href="Update.html">Update</a></li></ul><h3>Global</h3><ul><li><a href="global.html#DEC">DEC</a></li><li><a href="global.html#ENC">ENC</a></li><li><a href="global.html#ENDPOINTS">ENDPOINTS</a></li><li><a href="global.html#adaptParamsForRequest">adaptParamsForRequest</a></li><li><a href="global.html#aesDecrypt">aesDecrypt</a></li><li><a href="global.html#aesEncrypt">aesEncrypt</a></li><li><a href="global.html#api">api</a></li><li><a href="global.html#base64ToBuffer">base64ToBuffer</a></li><li><a href="global.html#bufferToBase64">bufferToBase64</a></li><li><a href="global.html#bufferToHex">bufferToHex</a></li><li><a href="global.html#buildDirectApiUrl">buildDirectApiUrl</a></li><li><a href="global.html#buildRequestBody">buildRequestBody</a></li><li><a href="global.html#concatBuffers">concatBuffers</a></li><li><a href="global.html#connect">connect</a></li><li><a href="global.html#createBrowserSessionStore">createBrowserSessionStore</a></li><li><a href="global.html#createClient">createClient</a></li><li><a href="global.html#createSessionStore">createSessionStore</a></li><li><a href="global.html#disconnect">disconnect</a></li><li><a href="global.html#dispose">dispose</a></li><li><a href="global.html#fetchWithTimeout">fetchWithTimeout</a></li><li><a href="global.html#getDevice">getDevice</a></li><li><a href="global.html#hexToBuffer">hexToBuffer</a></li><li><a href="global.html#hmacSha256Hex">hmacSha256Hex</a></li><li><a href="global.html#listDevices">listDevices</a></li><li><a href="global.html#listEndpointPaths">listEndpointPaths</a></li><li><a href="global.html#sha256Digest">sha256Digest</a></li><li><a href="global.html#splitToken">splitToken</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Sat Dec 26 2026 14:46:03 GMT+0100 (Ora standard dell’Europa centrale)
+</footer>
+
+<script> prettyPrint(); </script>
+</body>
+</html>

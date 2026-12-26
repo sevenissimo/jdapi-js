@@ -3,8 +3,13 @@ node_modules/
 *.log
 npm-debug.log*
 
-# Documentation
-docs/**
+# Documentation: generated JSDoc under docs/ is published, except
+# the internal specs/plans (local only) and the assets stripped by
+# scripts/clean-docs.mjs if jsdoc is ever run on its own.
+docs/specs/
+docs/plans/
+docs/fonts/
+docs/scripts/
 
 # OS junk
 .DS_Store
