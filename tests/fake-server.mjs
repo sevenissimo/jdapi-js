@@ -26,6 +26,7 @@ export function createFakeServer(options = {}) {
     const sessionToken = options.sessionToken ?? '00112233445566778899aabbccddeeff';
     const devices = options.devices ?? [{ name: 'Fake', id: 'dev1', type: 'jd' }];
     const captured = [];
+    let sessionValid = true;
 
     let loginSecret = sha256(email.toLowerCase(), password, 'server');
     let deviceSecret = sha256(email.toLowerCase(), password, 'device');
@@ -52,6 +53,9 @@ export function createFakeServer(options = {}) {
             return encryptedJson(serverToken, { list: devices, rid });
         }
         if (method === 'GET' && path === '/my/reconnect') {
+            if (options.reconnectError || !sessionValid) {
+                return new Response(JSON.stringify(options.reconnectError ?? { src: 'MYJD', type: 'SESSION' }), { status: 500 });
+            }
             const rid = Number(parsed.searchParams.get('rid'));
             const newSession = options.reconnectSessionToken ?? 'ffeeddccbbaa99887766554433221100';
             const response = encryptedJson(serverToken, { sessiontoken: newSession, regaintoken: 'regain-token-value-2', rid });
@@ -63,7 +67,9 @@ export function createFakeServer(options = {}) {
         }
         if (method === 'GET' && path === '/my/disconnect') {
             const rid = Number(parsed.searchParams.get('rid'));
-            return encryptedJson(serverToken, { rid });
+            const response = encryptedJson(serverToken, { rid });
+            if (options.invalidateOnDisconnect) sessionValid = false;
+            return response;
         }
         if (method === 'POST') {
             const bodyText = decryptWithToken(deviceToken, fetchOptions.body);

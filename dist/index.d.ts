@@ -10,6 +10,8 @@ declare class JDApiClient {
     connectDirect(ip: any, port: any, timeout: any): Promise<any>;
     directConnect(ip: any, port: any, timeout: any): Promise<any>;
     reconnect(): Promise<any>;
+    exportSession(): any;
+    restoreSession(data: any): Promise<any>;
     disconnect(): Promise<any>;
     dispose(): Promise<any>;
     updateDevices(): Promise<any>;

@@ -1,7 +1,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { JDApiClient } from '../src/index.js';
-import { MYJDApiException, MYJDDecodeException, MYJDConnectionException } from '../src/exception.js';
+import { MYJDApiException, MYJDDecodeException, MYJDConnectionException, MYJDSessionException } from '../src/exception.js';
 import { createFakeServer } from './fake-server.mjs';
 
 const realFetch = globalThis.fetch;
@@ -85,6 +85,80 @@ test('session secrets are not exposed by JSON serialization', async () => {
     const serialized = JSON.stringify(api);
     assert.ok(!serialized.includes('00112233445566778899aabbccddeeff'));
     assert.ok(!serialized.includes('regain-token-value'));
+});
+
+test('exportSession/restoreSession round-trip rotates tokens and device actions keep working', async () => {
+    const fake = createFakeServer();
+    const api = await connectedApi(fake);
+    const exported = api.exportSession();
+
+    assert.equal(exported.version, 1);
+    assert.deepEqual(Object.keys(exported).sort(), ['deviceSecret', 'regainToken', 'serverEncryptionToken', 'sessionToken', 'version']);
+    assert.deepEqual(JSON.parse(JSON.stringify(exported)), exported);
+    assert.ok(!JSON.stringify(exported).includes(fake.password));
+
+    const restored = new JDApiClient({ fetch: fake.fetch });
+    const response = await restored.restoreSession(exported);
+    assert.equal(restored.isConnected(), true);
+    assert.equal(restored.getSessionToken(), response.sessiontoken);
+    assert.notEqual(restored.getSessionToken(), exported.sessionToken);
+
+    const device = restored.getDevice();
+    await device.action('/test/echo', [1]);
+    const echo = fake.captured.find((c) => c.path === '/test/echo');
+    assert.deepEqual(echo.params, ['1']);
+
+    const restoredAgain = new JDApiClient({ fetch: fake.fetch });
+    await restoredAgain.restoreSession(restored.exportSession());
+    assert.equal(restoredAgain.isConnected(), true);
+    await restoredAgain.getDevice().action('/test/echo', [2]);
+});
+
+test('restoreSession rejects invalid or unknown data and stays disconnected', async () => {
+    const fake = createFakeServer();
+    const api = await connectedApi(fake);
+    const exported = api.exportSession();
+    const invalidCases = [
+        null,
+        [],
+        { ...exported, version: 2 },
+        { ...exported, regainToken: '' },
+        { ...exported, serverEncryptionToken: 'zz-not-hex' },
+        { ...exported, deviceSecret: exported.deviceSecret.slice(0, 32) },
+        { ...exported, sessionToken: 12345 }
+    ];
+    for (const data of invalidCases) {
+        const client = new JDApiClient({ fetch: fake.fetch });
+        await assert.rejects(client.restoreSession(data));
+        assert.equal(client.isConnected(), false);
+        assert.equal(client.getSessionToken(), null);
+    }
+});
+
+test('restoreSession with expired session throws session exception and stays disconnected', async () => {
+    const fake = createFakeServer({ reconnectError: { src: 'MYJD', type: 'SESSION' } });
+    const api = await connectedApi(fake);
+    const exported = api.exportSession();
+    const client = new JDApiClient({ fetch: fake.fetch });
+    await assert.rejects(client.restoreSession(exported), MYJDSessionException);
+    assert.equal(client.isConnected(), false);
+    assert.equal(client.getSessionToken(), null);
+});
+
+test('exported data no longer restores after disconnect', async () => {
+    const fake = createFakeServer({ invalidateOnDisconnect: true });
+    const api = await connectedApi(fake);
+    const exported = api.exportSession();
+    await api.disconnect();
+    assert.throws(() => api.exportSession(), MYJDConnectionException);
+    const client = new JDApiClient({ fetch: fake.fetch });
+    await assert.rejects(client.restoreSession(exported), MYJDSessionException);
+    assert.equal(client.isConnected(), false);
+});
+
+test('exportSession without an established cloud session throws', async () => {
+    const api = new JDApiClient({ fetch: async () => { throw new Error('offline'); } });
+    assert.throws(() => api.exportSession(), MYJDConnectionException);
 });
 
 test('connect without crypto.subtle fails with a clear connection exception', async () => {
