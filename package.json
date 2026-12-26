@@ -52,6 +52,14 @@
   ],
   "author": "Sevenissimo",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sevenissimo/jdapi-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sevenissimo/jdapi-js/issues"
+  },
+  "homepage": "https://github.com/sevenissimo/jdapi-js#readme",
   "devDependencies": {
     "esbuild": "^0.19.0",
     "jsdoc": "^4.0.5"
