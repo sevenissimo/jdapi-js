@@ -15,15 +15,15 @@ test('entry point re-exports exceptions and constants', () => {
 });
 
 test('package self-import resolves to the ESM build', async () => {
-    const pkg = await import('jdapi');
+    const pkg = await import('@sevenissimo/jdapi');
     assert.equal(typeof pkg.JDApiClient, 'function');
     assert.equal(typeof pkg.MYJDApiException, 'function');
 });
 
 test('browser and node subpath entries resolve', async () => {
-    const browser = await import('jdapi/browser');
+    const browser = await import('@sevenissimo/jdapi/browser');
     assert.equal(typeof browser.JDApiClient, 'function');
-    const node = await import('jdapi/node');
+    const node = await import('@sevenissimo/jdapi/node');
     assert.equal(typeof node.JDApiClient, 'function');
 });
 
